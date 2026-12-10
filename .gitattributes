@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.tif binary
+*.tiff binary
+*.mp4 binary
+*.webm binary
+*.ico binary
+*.ps1 text eol=crlf

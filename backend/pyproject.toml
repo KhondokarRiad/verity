@@ -1,0 +1,35 @@
+[project]
+name = "verity-backend"
+version = "1.0.0"
+description = "Verity - AI document intelligence for financial documents (API + worker)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "RUF", "PERF", "S"]
+ignore = [
+    "E501",    # long lines are handled by the formatter's judgement
+    "RUF001", "RUF002", "RUF003",  # currency symbols / typographic characters are intentional
+    "S101",    # assert is used for internal invariants
+    "S311",    # random is used for jitter, not cryptography
+    "S608",    # SQL is built from constants only
+    "PERF401", "PERF403", "RUF005", "RUF007", "RUF012", "RUF046", "E702",  # stylistic preferences
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File", "fastapi.Body", "fastapi.Path"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+    "slow: OCR-heavy or benchmark tests",
+]
