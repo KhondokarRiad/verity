@@ -20,17 +20,16 @@ run with the [sample files](../samples/README.md).
 Every file you upload goes through the same steps, one after another:
 
 ```mermaid
-flowchart LR
+flowchart TD
     U([You upload files]) --> Q[Waiting in queue]
     Q --> R[Reading pages]
+    R -->|file cannot be read| F([Failed])
     R --> E[Extracting fields]
-    E --> V[Validating and<br/>cross-checking]
+    E --> V[Validating and cross-checking]
     V --> I[Indexing for search]
-    I --> D{Result}
-    D -->|every check passed| C([Completed])
-    D -->|something to check| N([Needs review])
-    D -->|file cannot be read| F([Failed])
-    N --> P([You fix it, then<br/>approve or reject])
+    I -->|every check passed| C([Completed])
+    I -->|something to check| N([Needs review])
+    N --> P([You fix it, then approve or reject])
 ```
 
 | Step (as the app shows it) | What is happening |
