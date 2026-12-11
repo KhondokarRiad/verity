@@ -27,8 +27,14 @@ services:
         generateValue: true
       - key: ADMIN_EMAIL
         value: admin@verity.local
+      - key: SEED_DEMO_USERS
+        value: "false"
       - key: COOKIE_SECURE
         value: "true"
+      # The web app's address. Vercel's proxy hands the API its own host name, so signed-in changes (uploads,
+      # corrections) are accepted only from the origins listed here; change it to your own web app's address.
+      - key: CORS_ORIGINS
+        value: https://verity-ten-lilac.vercel.app
       - key: EMBEDDED_WORKER
         value: "true"
       - key: WEB_CONCURRENCY

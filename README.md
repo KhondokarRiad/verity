@@ -138,8 +138,10 @@ The [live demo](https://verity-ten-lilac.vercel.app) runs this repository on two
   under the service's **Environment** tab, where it can also be replaced. The Blueprint was created from the public
   repository URL, so Render is not told about pushes: redeploy the API from its Render page after changing it.
 - **Web app on Vercel**, with the project root set to `frontend`, `VERITY_API_URL` set to the Render URL and
-  `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=false`. The web app forwards `/api/v1`, `/docs` and `/openapi.json` to the API, so
-  the session cookie stays first-party and no CORS is needed. Pushes to `main` redeploy it.
+  `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=false`. Pushes to `main` redeploy it. The web app forwards `/api/v1`, `/docs` and
+  `/openapi.json` to the API, so the session cookie stays first-party. Vercel's proxy hands the API its own host
+  name, though, so the API's `CORS_ORIGINS` must list the web app's address; otherwise the API rejects every
+  signed-in change as cross-site.
 
 The free API instance has 512 MB of memory, a tenth of a CPU and no persistent disk, so the demo differs from a real
 deployment:
