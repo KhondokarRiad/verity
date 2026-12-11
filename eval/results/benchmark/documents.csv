@@ -1,0 +1,3 @@
+file,kind,split,quality,template,expected,status,error_code,pages,ocr_pages,processing_ms,records_labelled,records_found,records_matched,fields_correct,fields_labelled
+001_batch_1000_pages.pdf,benchmark_digital,dev,digital,,processed,needs_review,,1000,0,51963,1000,1000,1000,8405,8406
+002_scanned_batch_40_pages.pdf,benchmark_scanned,dev,clean,,processed,needs_review,,40,40,52145,40,40,40,331,340

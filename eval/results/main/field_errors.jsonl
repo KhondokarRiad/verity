@@ -1,0 +1,66 @@
+{"file": "036_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "invoice_number", "outcome": "missed", "label": "INV87867", "predicted": null, "record_found": true}
+{"file": "036_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "subtotal", "outcome": "missed", "label": "4866.56", "predicted": null, "record_found": true}
+{"file": "037_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "invoice_number", "outcome": "missed", "label": "A77754", "predicted": null, "record_found": true}
+{"file": "037_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "subtotal", "outcome": "missed", "label": "1479.61", "predicted": null, "record_found": true}
+{"file": "038_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "invoice_number", "outcome": "missed", "label": "45718", "predicted": null, "record_found": true}
+{"file": "038_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "subtotal", "outcome": "missed", "label": "2058.17", "predicted": null, "record_found": true}
+{"file": "039_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "invoice_number", "outcome": "missed", "label": "35398", "predicted": null, "record_found": true}
+{"file": "039_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "subtotal", "outcome": "missed", "label": "562.91", "predicted": null, "record_found": true}
+{"file": "040_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "invoice_number", "outcome": "missed", "label": "07465", "predicted": null, "record_found": true}
+{"file": "040_h1_statement_digital.pdf", "kind": "pdf_digital", "quality": "digital", "field": "subtotal", "outcome": "missed", "label": "2858.44", "predicted": null, "record_found": true}
+{"file": "047_modern_scan_clean.pdf", "kind": "pdf_scanned", "quality": "clean", "field": "supplier_name", "outcome": "wrong", "label": "Doyle-Mason Inc.", "predicted": "Mannfurt", "record_found": true}
+{"file": "048_european_scan_clean.pdf", "kind": "pdf_scanned", "quality": "clean", "field": "supplier_name", "outcome": "wrong", "label": "R\u00f6rricht LLC", "predicted": "Rorricht LLC", "record_found": true}
+{"file": "048_european_scan_clean.pdf", "kind": "pdf_scanned", "quality": "clean", "field": "customer_name", "outcome": "wrong", "label": "Sch\u00fcler Trupp GmbH & Co. KG", "predicted": "ha real & Co. KG", "record_found": true}
+{"file": "051_h1_statement_scan_clean.pdf", "kind": "pdf_scanned", "quality": "clean", "field": "invoice_number", "outcome": "missed", "label": "77763", "predicted": null, "record_found": true}
+{"file": "051_h1_statement_scan_clean.pdf", "kind": "pdf_scanned", "quality": "clean", "field": "subtotal", "outcome": "missed", "label": "3693.33", "predicted": null, "record_found": true}
+{"file": "054_h1_statement_scan_noisy.pdf", "kind": "pdf_scanned", "quality": "noisy", "field": "invoice_number", "outcome": "missed", "label": "2025/0290", "predicted": null, "record_found": true}
+{"file": "054_h1_statement_scan_noisy.pdf", "kind": "pdf_scanned", "quality": "noisy", "field": "subtotal", "outcome": "missed", "label": "7589.89", "predicted": null, "record_found": true}
+{"file": "055_h2_grid_scan_noisy.pdf", "kind": "pdf_scanned", "quality": "noisy", "field": "currency", "outcome": "missed", "label": "INR", "predicted": null, "record_found": true}
+{"file": "058_h1_statement_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "invoice_number", "outcome": "missed", "label": "INV-52685", "predicted": null, "record_found": true}
+{"file": "058_h1_statement_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "supplier_name", "outcome": "wrong", "label": "Schofield Ltd", "predicted": "Schofield Lid", "record_found": true}
+{"file": "058_h1_statement_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "customer_name", "outcome": "wrong", "label": "Ellis Inc", "predicted": "Eis Inc", "record_found": true}
+{"file": "058_h1_statement_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "subtotal", "outcome": "missed", "label": "1390.12", "predicted": null, "record_found": true}
+{"file": "058_h1_statement_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "total", "outcome": "missed", "label": "1668.14", "predicted": null, "record_found": true}
+{"file": "058_h1_statement_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "currency", "outcome": "missed", "label": "GBP", "predicted": null, "record_found": true}
+{"file": "059_h2_grid_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "invoice_date", "outcome": "missed", "label": "2026-07-24", "predicted": null, "record_found": true}
+{"file": "060_multipage_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "invoice_number", "outcome": "missed", "label": "16637", "predicted": null, "record_found": true}
+{"file": "060_multipage_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "supplier_name", "outcome": "wrong", "label": "Taylor Manning and Cooper", "predicted": "Taylor \u2018Manning and a Cooper", "record_found": true}
+{"file": "061_classic_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "due_date", "outcome": "missed", "label": "2026-08-11", "predicted": null, "record_found": true}
+{"file": "061_classic_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "supplier_name", "outcome": "wrong", "label": "Freeman Group", "predicted": "Paenan Group", "record_found": true}
+{"file": "061_classic_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "customer_name", "outcome": "missed", "label": "Cruz Smith and Green Ltd", "predicted": null, "record_found": true}
+{"file": "061_classic_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "subtotal", "outcome": "missed", "label": "3115.58", "predicted": null, "record_found": true}
+{"file": "061_classic_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "total", "outcome": "wrong", "label": "3271.36", "predicted": "8327136.00", "record_found": true}
+{"file": "062_modern_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "invoice_number", "outcome": "missed", "label": "A18576", "predicted": null, "record_found": true}
+{"file": "062_modern_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "invoice_date", "outcome": "wrong", "label": "2026-10-17", "predicted": "2026-11-16", "record_found": true}
+{"file": "062_modern_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "due_date", "outcome": "missed", "label": "2026-11-16", "predicted": null, "record_found": true}
+{"file": "062_modern_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "subtotal", "outcome": "wrong", "label": "21554.66", "predicted": "554.66", "record_found": true}
+{"file": "062_modern_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "tax", "outcome": "wrong", "label": "1077.73", "predicted": "73.00", "record_found": true}
+{"file": "062_modern_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "total", "outcome": "wrong", "label": "22632.39", "predicted": "22602.39", "record_found": true}
+{"file": "063_european_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "invoice_number", "outcome": "missed", "label": "INV-68008", "predicted": null, "record_found": false}
+{"file": "063_european_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "invoice_date", "outcome": "missed", "label": "2026-05-20", "predicted": null, "record_found": false}
+{"file": "063_european_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "supplier_name", "outcome": "missed", "label": "Jockel AG Pvt Ltd", "predicted": null, "record_found": false}
+{"file": "063_european_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "customer_name", "outcome": "missed", "label": "Nette e.V. Solutions", "predicted": null, "record_found": false}
+{"file": "063_european_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "subtotal", "outcome": "missed", "label": "1506.80", "predicted": null, "record_found": false}
+{"file": "063_european_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "tax", "outcome": "missed", "label": "301.36", "predicted": null, "record_found": false}
+{"file": "063_european_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "total", "outcome": "missed", "label": "1808.16", "predicted": null, "record_found": false}
+{"file": "063_european_scan_poor.pdf", "kind": "pdf_scanned", "quality": "poor", "field": "currency", "outcome": "missed", "label": "EUR", "predicted": null, "record_found": false}
+{"file": "068_consulting_photo.jpg", "kind": "image_photo", "quality": "photo", "field": "invoice_number", "outcome": "missed", "label": "SI-22067", "predicted": null, "record_found": true}
+{"file": "069_h2_grid_photo.jpg", "kind": "image_photo", "quality": "photo", "field": "currency", "outcome": "missed", "label": "INR", "predicted": null, "record_found": true}
+{"file": "074_h1_statement_scan_clean.png", "kind": "image_png", "quality": "clean", "field": "invoice_number", "outcome": "missed", "label": "2025/0519", "predicted": null, "record_found": true}
+{"file": "074_h1_statement_scan_clean.png", "kind": "image_png", "quality": "clean", "field": "subtotal", "outcome": "missed", "label": "2572.66", "predicted": null, "record_found": true}
+{"file": "075_european_scan_noisy.png", "kind": "image_png", "quality": "noisy", "field": "supplier_name", "outcome": "wrong", "label": "Striebitz P\u00f6litz GbR LLC", "predicted": "Striebitz Politz GbR LLC", "record_found": true}
+{"file": "076_receipt_scan_clean.png", "kind": "image_png", "quality": "clean", "field": "subtotal", "outcome": "missed", "label": "3948.90", "predicted": null, "record_found": true}
+{"file": "076_receipt_scan_clean.png", "kind": "image_png", "quality": "clean", "field": "tax", "outcome": "missed", "label": "197.45", "predicted": null, "record_found": true}
+{"file": "077_consulting_scan_noisy.png", "kind": "image_png", "quality": "noisy", "field": "customer_name", "outcome": "wrong", "label": "Bl\u00fcmel Jessel GmbH & Co. KG", "predicted": "Blimel Jessel GmbH & Co. KG", "record_found": true}
+{"file": "078_classic_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "subtotal", "outcome": "missed", "label": "6268.15", "predicted": null, "record_found": true}
+{"file": "078_classic_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "tax", "outcome": "wrong", "label": "313.41", "predicted": "455.41", "record_found": true}
+{"file": "079_european_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "customer_name", "outcome": "wrong", "label": "H\u00f6fig Bruder AG & Co. KGaA", "predicted": "H\u00e9fig Bruder AG & Co. KGaA", "record_found": true}
+{"file": "081_consulting_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "supplier_name", "outcome": "wrong", "label": "Mccarty Black and Castillo Group", "predicted": "Bilt To", "record_found": true}
+{"file": "081_consulting_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "customer_name", "outcome": "missed", "label": "Shaw-Turner Limited", "predicted": null, "record_found": true}
+{"file": "082_h2_grid_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "invoice_number", "outcome": "missed", "label": "INV-95286", "predicted": null, "record_found": true}
+{"file": "082_h2_grid_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "customer_name", "outcome": "missed", "label": "Lee-Reed Pvt Ltd", "predicted": null, "record_found": true}
+{"file": "083_india_gst_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "customer_name", "outcome": "wrong", "label": "Singhal-Jani Co.", "predicted": "(Bill", "record_found": true}
+{"file": "083_india_gst_fax.tif", "kind": "tiff_fax", "quality": "fax", "field": "total", "outcome": "missed", "label": "2681824.11", "predicted": null, "record_found": true}
+{"file": "108_h1_statement_copy.pdf", "kind": "pdf_digital", "quality": "digital", "field": "invoice_number", "outcome": "missed", "label": "35398", "predicted": null, "record_found": true}
+{"file": "108_h1_statement_copy.pdf", "kind": "pdf_digital", "quality": "digital", "field": "subtotal", "outcome": "missed", "label": "562.91", "predicted": null, "record_found": true}
+{"file": "111_european_rescan.pdf", "kind": "pdf_scanned", "quality": "clean", "field": "supplier_name", "outcome": "wrong", "label": "Jacobi J\u00e4ckel", "predicted": "Jacobi Jackel", "record_found": true}

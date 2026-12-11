@@ -155,7 +155,7 @@ def make_invoice(seed: int, template: str, *, currency: str | None = None, n_ite
         total = total + q2(Decimal(rng.choice([10, 25, 100, 0.5, 1])))
         injected.append("total_mismatch")
     year = rng.choice([2024, 2025, 2025, 2026])
-    issue = date(year, rng.randint(1, 12), rng.randint(1, 28))
+    issue = date(year, rng.randint(1, 10 if year == 2026 else 12), rng.randint(1, 28))  # no future-dated invoices
     due = issue + timedelta(days=rng.choice([14, 30, 45, 60])) if rng.random() < 0.8 else None
     prefix = rng.choice(["INV-", "INV", "", "A", "SI-", "BILL-", "2024/"])
     number = f"{prefix}{rng.randint(1000, 99999):05d}" if prefix != "2024/" else f"{year}/{rng.randint(100, 9999):04d}"

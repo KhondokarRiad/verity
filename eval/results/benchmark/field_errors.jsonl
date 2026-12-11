@@ -1,0 +1,10 @@
+{"file": "001_batch_1000_pages.pdf", "kind": "benchmark_digital", "quality": "digital", "field": "supplier_name", "outcome": "wrong", "label": "Date and Sons Ltd", "predicted": "Loyal Chowk", "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "customer_name", "outcome": "missed", "label": "Hermann AG Corporation", "predicted": null, "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "supplier_name", "outcome": "wrong", "label": "L\u00f6ffler Pvt Ltd", "predicted": "Loffler Pvt Ltd", "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "customer_name", "outcome": "wrong", "label": "J\u00fcttner GmbH", "predicted": "Juttner GmbH", "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "customer_name", "outcome": "wrong", "label": "P\u00e4rtzelt Solutions", "predicted": "Partzelt Solutions", "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "customer_name", "outcome": "missed", "label": "Hermighausen Ltd", "predicted": null, "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "customer_name", "outcome": "missed", "label": "Dobes Limited", "predicted": null, "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "tax", "outcome": "missed", "label": "37.51", "predicted": null, "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "customer_name", "outcome": "wrong", "label": "Trommler Pvt Ltd", "predicted": "Trommilar Pt Lid", "record_found": true}
+{"file": "002_scanned_batch_40_pages.pdf", "kind": "benchmark_scanned", "quality": "clean", "field": "customer_name", "outcome": "wrong", "label": "Stoll GmbH & Co. OHG", "predicted": "oe weaedoven OHG", "record_found": true}

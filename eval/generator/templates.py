@@ -125,9 +125,9 @@ Date: {fmt_date(spec.issue_date, spec.date_order, ds)}<br/>{due}</td></tr></tabl
 <tr style="background-color:#e5e7eb"><th>Description</th><th class="c">Qty</th><th class="r">Unit Price</th><th class="r">Amount</th></tr>
 {_items_rows(spec, ["desc", "qty", "price", "amount"])}
 </table>
-{_totals(f"""<tr><td>Subtotal</td><td class="r">{_amt(spec, spec.subtotal)}</td></tr>
+{_totals(f'''<tr><td>Subtotal</td><td class="r">{_amt(spec, spec.subtotal)}</td></tr>
 {tax_row}
-<tr><td><b>Total ({spec.currency})</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>""")}
+<tr><td><b>Total ({spec.currency})</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>''')}
 <p class="muted" style="margin-top:24px">Thank you for your business. Please pay within the agreed terms.</p>
 """
 
@@ -152,8 +152,8 @@ def modern(spec: InvoiceSpec, rng: random.Random) -> str:
 <tr style="background-color:#dbeafe"><th>Item</th><th class="c">Hours</th><th class="r">Rate</th><th class="r">Line Total</th></tr>
 {_items_rows(spec, ["desc", "qty", "price", "amount"])}
 </table>
-{_totals(f"""<tr><td>Subtotal</td><td class="r">{_amt(spec, spec.subtotal)}</td></tr>{tax_row}
-<tr><td><b>Total Due</b></td><td class="r"><b>{_amt(spec, spec.total, True)} {spec.currency}</b></td></tr>""")}
+{_totals(f'''<tr><td>Subtotal</td><td class="r">{_amt(spec, spec.subtotal)}</td></tr>{tax_row}
+<tr><td><b>Total Due</b></td><td class="r"><b>{_amt(spec, spec.total, True)} {spec.currency}</b></td></tr>''')}
 """
 
 
@@ -174,8 +174,8 @@ Customer no.: K-{rng.randint(10000, 99999)}<br/>Delivery date: {delivery}</td></
 <tr style="background-color:#f3f4f6"><th>Pos.</th><th>Description</th><th class="c">Quantity</th><th class="r">Unit price</th><th class="r">Total</th></tr>
 {_items_rows(spec, ["no", "desc", "qty", "price", "amount"])}
 </table>
-{_totals(f"""<tr><td>Net amount</td><td class="r">{_amt(spec, spec.subtotal, True)}</td></tr>{tax_row}
-<tr><td><b>Gross amount</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>""")}
+{_totals(f'''<tr><td>Net amount</td><td class="r">{_amt(spec, spec.subtotal, True)}</td></tr>{tax_row}
+<tr><td><b>Gross amount</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>''')}
 <p class="muted" style="margin-top:20px">Bank: Sparkasse &#183; IBAN DE{rng.randint(10, 99)} 1002 0500 {rng.randint(1000, 9999)} {rng.randint(1000, 9999)} 00 &#183; BIC BFSWDE33</p>
 """
 
@@ -211,8 +211,8 @@ def consulting(spec: InvoiceSpec, rng: random.Random) -> str:
 <td style="white-space:normal">{cust}</td></tr></table>
 <p>Invoice Number: {e(spec.number)}<br/>Date of Issue: {fmt_date(spec.issue_date, spec.date_order, 3)}{due}</p>
 <table style="width:100%"><tr style="background-color:#ecfdf5"><th>Description</th><th class="r">Amount</th></tr>{rows}</table>
-{_totals(f"""<tr><td>Subtotal</td><td class="r">{_amt(spec, spec.subtotal)}</td></tr>{tax_row}
-<tr><td><b>Total Due</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>""")}
+{_totals(f'''<tr><td>Subtotal</td><td class="r">{_amt(spec, spec.subtotal)}</td></tr>{tax_row}
+<tr><td><b>Total Due</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>''')}
 """
 
 
@@ -236,8 +236,8 @@ def india_gst(spec: InvoiceSpec, rng: random.Random) -> str:
 <tr style="background-color:#fef3c7"><th>Sl No</th><th>Description of Goods</th><th>HSN/SAC</th><th class="c">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>
 {_items_rows(spec, ["no", "desc", "hsn", "qty", "price", "amount"])}
 </table>
-{_totals(f"""<tr><td>Taxable Value</td><td class="r">{_amt(spec, spec.subtotal, True)}</td></tr>{tax_rows}
-<tr><td><b>Grand Total</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>""")}
+{_totals(f'''<tr><td>Taxable Value</td><td class="r">{_amt(spec, spec.subtotal, True)}</td></tr>{tax_rows}
+<tr><td><b>Grand Total</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>''')}
 <p class="muted">Amount chargeable (in words): as stated above. E. &amp; O.E.</p>
 """
 
@@ -272,8 +272,8 @@ def h2_grid(spec: InvoiceSpec, rng: random.Random) -> str:
 <tr style="background-color:#eee"><th>Product</th><th class="c">Units</th><th class="r">Unit Cost</th><th class="r">Total</th></tr>
 {_items_rows(spec, ["desc", "qty", "price", "amount"])}
 </table>
-{_totals(f"""<tr><td class="r">SUBTOTAL</td><td class="r">{_amt(spec, spec.subtotal)}</td></tr>{tax_row}
-<tr><td class="r"><b>TOTAL</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>""")}
+{_totals(f'''<tr><td class="r">SUBTOTAL</td><td class="r">{_amt(spec, spec.subtotal)}</td></tr>{tax_row}
+<tr><td class="r"><b>TOTAL</b></td><td class="r"><b>{_amt(spec, spec.total, True)}</b></td></tr>''')}
 """
 
 
