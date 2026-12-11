@@ -23,8 +23,8 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true # random 256-bit value created by Render
-      - key: ADMIN_PASSWORD
-        sync: false # Render asks for it when the Blueprint is created
+      - key: ADMIN_PASSWORD # random; read it under the service's Environment tab, or replace it with your own
+        generateValue: true
       - key: ADMIN_EMAIL
         value: admin@verity.local
       - key: COOKIE_SECURE
