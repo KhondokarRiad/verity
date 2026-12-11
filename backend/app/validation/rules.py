@@ -24,6 +24,7 @@ ISSUE_CATALOG: dict[str, str] = {
     "MISSING_FIELD": "An expected field is missing",
     "INVALID_AMOUNT": "An amount is negative, zero or implausible",
     "TOTAL_MISMATCH": "Subtotal + tax does not equal the total",
+    "TOTAL_ROUNDED": "The total is subtotal + tax rounded to a whole amount (round-off)",
     "SUBTOTAL_MISMATCH": "The line items do not add up to the subtotal",
     "LINE_ITEM_MATH": "Quantity x unit price does not equal the line amount",
     "TAX_RATE_UNUSUAL": "The implied tax rate is unusual",
@@ -51,7 +52,7 @@ ISSUE_CATALOG: dict[str, str] = {
 # typical severity of each code (some rules escalate or soften depending on context)
 ISSUE_SEVERITY: dict[str, str] = {
     "MISSING_REQUIRED_FIELD": "error", "MISSING_FIELD": "warning", "INVALID_AMOUNT": "error",
-    "TOTAL_MISMATCH": "error", "SUBTOTAL_MISMATCH": "error", "LINE_ITEM_MATH": "warning",
+    "TOTAL_MISMATCH": "error", "TOTAL_ROUNDED": "info", "SUBTOTAL_MISMATCH": "error", "LINE_ITEM_MATH": "warning",
     "TAX_RATE_UNUSUAL": "warning", "FUTURE_DATE": "warning", "DUE_BEFORE_ISSUE": "warning", "OLD_DATE": "warning",
     "AMBIGUOUS_DATE": "info", "UNKNOWN_CURRENCY": "warning", "CURRENCY_INFERRED": "info", "LOW_CONFIDENCE": "warning",
     "UNGROUNDED_VALUE": "error", "EXTRACTOR_DISAGREEMENT": "warning", "OCR_LOW_QUALITY": "warning",
@@ -105,18 +106,37 @@ class InvoiceView:
     pre_flags: list[dict[str, Any]] = field(default_factory=list)  # flags raised during extraction
 
 
+# ISO 4217 currencies whose minor unit is not 1/100
+_ZERO_DECIMAL = {"BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV",
+                 "XAF", "XOF", "XPF"}
+_THREE_DECIMAL = {"BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"}
+
+
+def minor_unit(currency: str | None) -> Decimal:
+    """Smallest amount the currency is printed in (1 for JPY, 0.001 for KWD, else 0.01)."""
+    if currency in _ZERO_DECIMAL:
+        return Decimal(1)
+    if currency in _THREE_DECIMAL:
+        return Decimal("0.001")
+    return Decimal("0.01")
+
+
 @dataclass
 class RuleConfig:
+    # Totals are checked to the cent: each term may be off by its rounding (tolerance_abs per term, or two minor
+    # units of the currency when that is larger). A relative tolerance would hide real errors on large invoices
+    # (1e-6 of a 1.2 M total is 1.22), so it is off unless configured.
     tolerance_abs: Decimal = Decimal("0.02")
-    tolerance_rel: Decimal = Decimal("0.000001")
+    tolerance_rel: Decimal = Decimal("0")
     low_confidence: float = 0.6
     max_tax_rate: Decimal = Decimal("0.35")
     today: date | None = None
     future_grace_days: int = 1
     old_years: int = 10
 
-    def close(self, a: Decimal, b: Decimal, n_terms: int = 1) -> bool:
-        tol = max(self.tolerance_abs * n_terms, abs(b) * self.tolerance_rel)
+    def close(self, a: Decimal, b: Decimal, n_terms: int = 1, currency: str | None = None) -> bool:
+        per_term = max(self.tolerance_abs, 2 * minor_unit(currency))
+        tol = max(per_term * n_terms, abs(b) * self.tolerance_rel)
         return abs(a - b) <= tol
 
 
@@ -163,12 +183,22 @@ def rule_amounts(v: InvoiceView, cfg: RuleConfig) -> Iterable[Issue]:
 
 def rule_totals(v: InvoiceView, cfg: RuleConfig) -> Iterable[Issue]:
     s, t, T = v.subtotal, v.tax, v.total
+    cur = v.currency
     if s is not None and t is not None and T is not None:
-        if not cfg.close(s + t, T, 2):
+        computed = s + t
+        diff = T - computed
+        if cfg.close(computed, T, 2, cur):
+            return
+        if abs(diff) < 1 and T == T.to_integral_value() and computed != computed.to_integral_value():
+            # many invoices (India, Switzerland, cash receipts) print a whole-number total with a round-off line
+            yield Issue("TOTAL_ROUNDED", "info",
+                        f"The total {_fmt(T)} is subtotal + tax ({_fmt(computed)}) rounded to a whole amount "
+                        f"(round-off {_fmt(diff)}).", "total", expected=_fmt(computed), actual=_fmt(T))
+        else:
             yield Issue("TOTAL_MISMATCH", "error",
                         f"Subtotal {_fmt(s)} + tax {_fmt(t)} = {_fmt(s + t)}, but the total is {_fmt(T)} "
                         f"(difference {_fmt(T - (s + t))}).", "total", expected=_fmt(s + t), actual=_fmt(T))
-    elif s is not None and T is not None and t is None and not cfg.close(s, T):
+    elif s is not None and T is not None and t is None and not cfg.close(s, T, 1, cur):
         diff = T - s
         yield Issue("TOTAL_MISMATCH", "warning",
                     f"No tax amount was found, and the subtotal {_fmt(s)} differs from the total {_fmt(T)} "
@@ -186,7 +216,8 @@ def rule_line_items(v: InvoiceView, cfg: RuleConfig) -> Iterable[Issue]:
     for i, li in enumerate(items, start=1):
         if li.quantity is not None and li.unit_price is not None and li.amount is not None:
             expected = li.quantity * li.unit_price
-            if not cfg.close(expected, li.amount) and not cfg.close(expected.quantize(Decimal("0.01")), li.amount):
+            if (not cfg.close(expected, li.amount, 1, v.currency)
+                    and not cfg.close(expected.quantize(minor_unit(v.currency)), li.amount, 1, v.currency)):
                 yield Issue("LINE_ITEM_MATH", "warning",
                             f"Line {i} ({li.description[:40]!s}): {_fmt(li.quantity)} x {_fmt(li.unit_price)} = "
                             f"{_fmt(expected)}, but the line amount is {_fmt(li.amount)}.",
@@ -199,13 +230,13 @@ def rule_line_items(v: InvoiceView, cfg: RuleConfig) -> Iterable[Issue]:
     line_sum = sum(amounts, Decimal(0))
     n = len(items)
     if v.subtotal is not None:
-        if not cfg.close(line_sum, v.subtotal, n):
+        if not cfg.close(line_sum, v.subtotal, n, v.currency):
             yield Issue("SUBTOTAL_MISMATCH", "error",
                         f"The {n} line items add up to {_fmt(line_sum)}, but the subtotal is {_fmt(v.subtotal)} "
                         f"(difference {_fmt(v.subtotal - line_sum)}).", "subtotal", expected=_fmt(line_sum), actual=_fmt(v.subtotal))
     elif v.total is not None:
         base = line_sum + (v.tax or Decimal(0))
-        if not cfg.close(base, v.total, n + 1) and not cfg.close(line_sum, v.total, n):
+        if not cfg.close(base, v.total, n + 1, v.currency) and not cfg.close(line_sum, v.total, n, v.currency):
             yield Issue("SUBTOTAL_MISMATCH", "error",
                         f"The line items ({_fmt(line_sum)}){' plus tax' if v.tax is not None else ''} do not add up to "
                         f"the total {_fmt(v.total)}.", "total", expected=_fmt(base), actual=_fmt(v.total))

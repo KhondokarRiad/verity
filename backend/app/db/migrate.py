@@ -36,6 +36,9 @@ def ensure_schema(force: bool = False) -> None:
         engine = get_engine()
         cfg = alembic_config()
         with engine.begin() as conn:
+            if conn.dialect.name == "postgresql":
+                # several API / worker replicas may start at once: let one migrate, the others wait
+                conn.exec_driver_sql("SELECT pg_advisory_xact_lock(724917)")
             cfg.attributes["connection"] = conn
             command.upgrade(cfg, "head")
         _done.add(s.database_url)

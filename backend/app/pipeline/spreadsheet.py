@@ -163,8 +163,23 @@ def sniff_encoding(raw: bytes) -> str:
         pass
     from charset_normalizer import from_bytes
 
-    best = from_bytes(raw).best()
-    return best.encoding if best else "cp1252"
+    best = from_bytes(raw[:1_000_000]).best()
+    guess = best.encoding.lower().replace("-", "_") if best else None
+    # Legacy exports are overwhelmingly Windows-1252 (Excel "CSV" on Western-locale Windows). Short samples
+    # are easily mistaken for DOS / Mac code pages ("Café" -> "Cafķ"), so prefer cp1252 when it decodes cleanly.
+    try:
+        raw.decode("cp1252")
+        cp1252_ok = True
+    except UnicodeDecodeError:  # bytes 0x81, 0x8D, 0x8F, 0x90, 0x9D are undefined in cp1252
+        cp1252_ok = False
+    if cp1252_ok and (guess is None or guess in _DOS_MAC_CODEPAGES):
+        return "cp1252"
+    return guess or "latin_1"
+
+
+_DOS_MAC_CODEPAGES = {"cp437", "cp737", "cp775", "cp850", "cp852", "cp855", "cp857", "cp858", "cp860", "cp861",
+                      "cp862", "cp863", "cp864", "cp865", "cp866", "cp869", "mac_roman", "mac_latin2", "mac_iceland",
+                      "mac_turkish", "mac_greek", "mac_cyrillic", "latin_1", "iso8859_1"}
 
 
 def sniff_delimiter(sample: str) -> str:

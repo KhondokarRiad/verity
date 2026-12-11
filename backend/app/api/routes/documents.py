@@ -322,6 +322,45 @@ def page_image(document_id: uuid.UUID, page_number: int, request: Request,
     return Response(content=data, media_type="image/jpeg", headers=headers)
 
 
+_sheet_cache: OrderedDict[str, list] = OrderedDict()
+_sheet_lock = threading.Lock()
+
+
+def _sheets_for(doc: Document) -> list:
+    from app.pipeline.spreadsheet import read_spreadsheet
+
+    key = f"{doc.id}:{doc.sha256}"
+    with _sheet_lock:
+        if key in _sheet_cache:
+            _sheet_cache.move_to_end(key)
+            return _sheet_cache[key]
+    s = get_settings()
+    sheets, _ = read_spreadsheet(_storage().path(doc.storage_key), doc.file_type, max_rows=s.max_spreadsheet_rows,
+                                 max_uncompressed=s.max_zip_uncompressed_mb * 1024 * 1024)
+    with _sheet_lock:
+        _sheet_cache[key] = sheets
+        while len(_sheet_cache) > 4:
+            _sheet_cache.popitem(last=False)
+    return sheets
+
+
+@router.get("/{document_id}/pages/{page_number}/cells",
+            summary="Spreadsheet page as a cell grid (a window of rows), for evidence highlighting")
+def sheet_cells(document_id: uuid.UUID, page_number: int, start: int = Query(0, ge=0),
+                limit: int = Query(200, ge=1, le=1000), _: CurrentUser = Depends(viewer),
+                db: Session = Depends(get_read_db)) -> dict[str, Any]:
+    doc = _get_doc(db, document_id)
+    if doc.file_type not in ("xlsx", "xls", "csv"):
+        raise NotFoundError("Only spreadsheets have cell grids.", code="NOT_A_SPREADSHEET")
+    sheets = _sheets_for(doc)
+    if not 1 <= page_number <= len(sheets):
+        raise NotFoundError("Sheet not found.")
+    sh = sheets[page_number - 1]
+    rows = sh.rows[start:start + limit]
+    return {"name": sh.name, "n_rows": sh.n_rows, "n_cols": sh.n_cols, "start": start, "truncated": sh.truncated,
+            "rows": rows}
+
+
 @router.get("/{document_id}/text", summary="Full extracted text, page by page")
 def document_text(document_id: uuid.UUID, _: CurrentUser = Depends(viewer),
                   db: Session = Depends(get_read_db)) -> dict[str, Any]:
@@ -367,7 +406,7 @@ def reprocess_document(document_id: uuid.UUID, user: CurrentUser = Depends(revie
     s = get_settings()
     with session_scope() as db:
         doc = _get_doc(db, document_id)
-        active = db.scalar(select(func.count(Job.id)).where(Job.document_id == doc.id,
+        active = db.scalar(select(func.count(Job.id)).where(Job.document_id == doc.id, Job.kind == queue.PROCESS_DOCUMENT,
                                                              Job.status.in_(("queued", "running"))))
         if active:
             raise ConflictError("This document is already queued or being processed.", code="ALREADY_QUEUED")

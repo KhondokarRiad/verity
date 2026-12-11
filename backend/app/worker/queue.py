@@ -32,6 +32,7 @@ from app.db.session import session_scope
 log = logging.getLogger(__name__)
 
 PROCESS_DOCUMENT = "process_document"
+EMBED_CHUNKS = "embed_chunks"  # deferred semantic indexing of long documents
 
 
 def now() -> datetime:
@@ -107,7 +108,7 @@ def recover_stale() -> int:
         stale = list(s.scalars(select(Job).where(Job.status == "running", Job.heartbeat_at < cutoff)))
         for job in stale:
             log.warning("re-queueing stale job %s (worker %s)", job.id, job.locked_by)
-            doc = s.get(Document, job.document_id) if job.document_id else None
+            doc = s.get(Document, job.document_id) if job.document_id and job.kind == PROCESS_DOCUMENT else None
             if job.attempts >= job.max_attempts:
                 job.status, job.finished_at = "failed", now()
                 job.error_code, job.last_error = "WORKER_LOST", "worker stopped responding; retries exhausted"

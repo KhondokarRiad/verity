@@ -94,6 +94,7 @@ def semantic_hits(session: Session, q: str, settings, limit: int = 60, min_score
         dist = TextChunk.embedding.cosine_distance(qv.tolist())  # type: ignore[attr-defined]
         rows = session.execute(select(TextChunk.id, TextChunk.document_id, TextChunk.invoice_id, TextChunk.page_number,
                                       TextChunk.text, (1 - dist).label("score"))
+                               .where(TextChunk.embedding.is_not(None))  # page vectors of long documents may be pending
                                .order_by(dist).limit(limit)).all()
         scored = [(r[0], r[1], r[2], r[3], r[4], float(r[5])) for r in rows]
     else:

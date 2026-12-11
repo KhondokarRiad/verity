@@ -21,14 +21,20 @@ router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 @router.get("", response_model=PageOf[JobOut], summary="List background jobs")
 def list_jobs(status: str | None = Query(None, description="queued|running|succeeded|failed"),
+              kind: str | None = Query(None, description="process_document|embed_chunks"),
+              document_id: uuid.UUID | None = Query(None, description="Only jobs of this document"),
               page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=200),
               _: CurrentUser = Depends(viewer), db: Session = Depends(get_read_db)) -> PageOf[JobOut]:
-    stmt = select(Job)
+    conds = []
     if status:
-        stmt = stmt.where(Job.status == status)
-    total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+        conds.append(Job.status == status)
+    if kind:
+        conds.append(Job.kind == kind)
+    if document_id:
+        conds.append(Job.document_id == document_id)
+    total = db.scalar(select(func.count(Job.id)).where(*conds)) or 0
     rows = db.execute(select(Job, Document.filename).outerjoin(Document, Document.id == Job.document_id)
-                      .where(*([Job.status == status] if status else []))
+                      .where(*conds)
                       .order_by(Job.created_at.desc(), Job.id).offset((page - 1) * page_size).limit(page_size)).all()
     items = []
     for job, filename in rows:

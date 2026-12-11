@@ -11,6 +11,7 @@ where a write transaction blocks other writers).
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import time
@@ -53,11 +54,23 @@ from app.services.records import (
     revalidate,
 )
 from app.services.storage import LocalStorage
+from app.worker import queue as queue_mod
 
 log = logging.getLogger(__name__)
 
 _ocr_lock = threading.Lock()
 _ocr_ready: bool | None = None
+
+
+def _json_safe(value):
+    """Round-trip through JSON so library objects (Decimal, IFDRational, numpy scalars) cannot break storage."""
+    def default(o):
+        try:
+            return float(o)
+        except (TypeError, ValueError):
+            return str(o)
+
+    return json.loads(json.dumps(value, default=default))
 
 
 def ocr_available() -> bool:
@@ -242,7 +255,7 @@ def _run(document_id: uuid.UUID, path: Path, filename: str, sha256: str, setting
         doc.avg_ocr_confidence = round(sum(ocr_conf) / len(ocr_conf), 2) if ocr_conf else None
         doc.extraction_mode = service.mode
         doc_meta = dict(doc.meta or {})
-        doc_meta.update({"file": {k: v for k, v in meta.items() if k != "sheets"} | {"format": detected.format},
+        doc_meta.update({"file": _json_safe({k: v for k, v in meta.items() if k != "sheets"}) | {"format": detected.format},
                          "sheets": meta.get("sheets"), "extension_mismatch": detected.extension_mismatch})
         doc.meta = doc_meta
         s.add_all([_page_row(document_id, p) for p in pages])
@@ -275,6 +288,10 @@ def _run(document_id: uuid.UUID, path: Path, filename: str, sha256: str, setting
     progress.step_done("index", "finishing", 0.98, f"indexed {len(rows)} search chunk(s)")
     with session_scope() as s:
         replace_chunks(s, document_id, rows)
+        deferred = sum(1 for r in rows if r.embedding is None)
+        if deferred:
+            queue_mod.enqueue(s, kind=queue_mod.EMBED_CHUNKS, document_id=document_id, priority=-10,
+                              payload={"chunks": deferred})
         doc = s.get(Document, document_id)
         assert doc is not None
         doc.status = "completed"
@@ -284,7 +301,8 @@ def _run(document_id: uuid.UUID, path: Path, filename: str, sha256: str, setting
         s.add(ProcessingEvent(
             document_id=document_id, job_id=progress.job_id, stage="done", level="info",
             message=f"{len(invoice_snapshot)} record(s) extracted, {n_review} flagged for review",
-            details={"records": len(invoice_snapshot), "needs_review": n_review, "chunks": len(rows)},
+            details={"records": len(invoice_snapshot), "needs_review": n_review, "chunks": len(rows),
+                     "deferred_embeddings": deferred},
         ))
         return doc.status
 

@@ -37,7 +37,8 @@ def _default_ocr_workers() -> int:
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env", "../.env"), env_file_encoding="utf-8", extra="ignore"
+        env_file=(".env", "../.env"), env_file_encoding="utf-8", extra="ignore",
+        env_ignore_empty=True,  # `OCR_WORKERS=` in a .env file means "use the default", not an empty value
     )
 
     # --- General -----------------------------------------------------------
@@ -75,6 +76,7 @@ class Settings(BaseSettings):
     login_rate_limit_per_minute: int = 10
     metrics_enabled: bool = True
     trust_proxy_headers: bool = False  # honour X-Forwarded-For (only behind a trusted reverse proxy)
+    proxy_hops: int = 1  # trusted proxies in front of the API; the client is this many entries from the right
 
     # --- OCR -----------------------------------------------------------------
     tesseract_cmd: str | None = Field(default_factory=_default_tesseract)
@@ -109,8 +111,9 @@ class Settings(BaseSettings):
     chunk_overlap: int = 200
 
     # --- Worker / jobs -------------------------------------------------------
-    embedded_worker: bool = False
+    embedded_worker: bool = True  # run the worker inside the API process (single-command local setup)
     worker_concurrency: int = 1
+    inline_embed_max_chunks: int = 24  # longer documents get page vectors from a background job
     auto_migrate: bool = True
     worker_poll_interval_s: float = 1.0
     job_max_attempts: int = 3
@@ -119,7 +122,7 @@ class Settings(BaseSettings):
 
     # --- Validation ----------------------------------------------------------
     amount_tolerance_abs: Decimal = Decimal("0.02")
-    amount_tolerance_rel: Decimal = Decimal("0.000001")  # cent-level checks, even on large totals
+    amount_tolerance_rel: Decimal = Decimal("0")  # off: 1e-6 of a 1.2 M total would already hide a 1.22 error
     low_confidence_threshold: float = 0.6
     max_reasonable_tax_rate: Decimal = Decimal("0.35")
 

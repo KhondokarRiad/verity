@@ -8,7 +8,7 @@ from decimal import Decimal
 from typing import Any
 
 from rapidfuzz import fuzz
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
@@ -138,6 +138,26 @@ def duplicate_issues(session: Session, inv: Invoice) -> list[Issue]:
         return (o.created_at, o.sequence, str(o.id)) < me if o.document_id == inv.document_id else \
             (o.created_at, str(o.id)) < (inv.created_at, str(inv.id))
 
+    # A byte-identical re-upload repeats every record of the original, whether or not the invoice number could be
+    # read (a re-uploaded poor scan is exactly the case where it cannot).
+    doc = session.get(Document, inv.document_id)
+    if doc is not None and doc.sha256:
+        twin = session.execute(
+            select(Invoice, Document.filename).join(Document, Document.id == Invoice.document_id)
+            .where(Document.sha256 == doc.sha256, Document.id != doc.id, Document.created_at < doc.created_at,
+                   Invoice.sequence == inv.sequence, Invoice.record_type == inv.record_type,
+                   Invoice.status != "rejected")
+            .order_by(Document.created_at).limit(1)).first()
+        if twin is not None:
+            o, filename = twin
+            inv.duplicate_of_id = o.id
+            what = f"invoice {o.invoice_number}" if o.invoice_number else f"record {o.sequence + 1}"
+            issues.append(Issue("DUPLICATE_INVOICE", "error",
+                                f"This file is an exact copy of '{filename}', uploaded earlier; this record repeats "
+                                f"{what} there. Paying it again would be a duplicate payment.", "invoice_number",
+                                expected=str(o.id), actual=inv.invoice_number))
+            return issues
+
     if inv.invoice_number_norm:
         q = (select(Invoice).where(Invoice.invoice_number_norm == inv.invoice_number_norm, Invoice.id != inv.id,
                                    Invoice.record_type == inv.record_type, Invoice.status != "rejected"))
@@ -197,7 +217,9 @@ def crosscheck_issues(session: Session, inv: Invoice) -> tuple[list[Issue], list
         where = f"{doc_label}{(' ' + o.source_ref) if o.source_ref else ''}"
         checks.append({"invoice_id": str(o.id), "document_id": str(o.document_id), "where": where,
                        "record_type": o.record_type, "status": "mismatch" if bad else "match",
-                       "fields": [d["field"] for d in bad]})
+                       "fields": [d["field"] for d in bad],
+                       "differences": [{"field": d["field"], "this": d["left"], "other": d["right"],
+                                        "note": d.get("note")} for d in bad]})
         touched.append(o)
         for d in bad:
             issues.append(Issue("CROSS_DOC_MISMATCH", "warning",
@@ -242,7 +264,10 @@ def revalidate(session: Session, inv: Invoice, *, pages: list[DocumentPage] | No
 def refresh_document_status(session: Session, doc: Document) -> None:
     invoices = list(session.scalars(select(Invoice).where(Invoice.document_id == doc.id)))
     doc.invoice_count = len(invoices)
-    doc.issue_count = sum(len(i.review_reasons or []) for i in invoices)
+    doc_level = session.scalar(select(func.count(ValidationIssue.id)).where(
+        ValidationIssue.document_id == doc.id, ValidationIssue.invoice_id.is_(None),
+        ValidationIssue.severity.in_(("error", "warning")))) or 0
+    doc.issue_count = sum(len(i.review_reasons or []) for i in invoices) + doc_level
     if doc.status in ("queued", "processing", "failed"):
         return
     if any(i.status in ("needs_review",) for i in invoices) or not invoices:

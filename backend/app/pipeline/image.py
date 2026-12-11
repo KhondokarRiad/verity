@@ -48,7 +48,7 @@ def inspect_image(path: Path) -> dict:
         with Image.open(path) as im:
             n_frames = getattr(im, "n_frames", 1)
             info = {"format": im.format, "mode": im.mode, "size": list(im.size),
-                    "frames": n_frames, "dpi": list(im.info.get("dpi", ())) or None}
+                    "frames": n_frames, "dpi": [round(float(x), 2) for x in im.info.get("dpi", ())] or None}
             im.load()  # forces full decode of the first frame (detects truncation)
             return info | {"truncated": False}
     except Image.DecompressionBombError as exc:

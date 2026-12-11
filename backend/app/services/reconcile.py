@@ -197,15 +197,34 @@ def reconcile(left: list[Rec], right: list[Rec], *, tol_abs: Decimal = Decimal("
 
     order = {"mismatched": 0, "missing_in_right": 1, "missing_in_left": 2, "matched": 3}
     rows.sort(key=lambda x: (order[x["status"]], (x["left"] or x["right"] or {}).get("invoice_number") or ""))
-    lt = sum((r.total for r in left if r.total is not None), Decimal(0))
-    rt = sum((r.total for r in right if r.total is not None), Decimal(0))
+    # Money is only added up within one currency: a GBP and an AUD invoice have no meaningful sum.
+    by_cur: dict[str, dict[str, Decimal]] = {}
+    for side, recs in (("left", left), ("right", right)):
+        for r in recs:
+            if r.total is not None:
+                d = by_cur.setdefault(r.currency or "?", {"left": Decimal(0), "right": Decimal(0)})
+                d[side] += r.total
+    disputed: dict[str, Decimal] = {}
+    for row in rows:  # amount in dispute = right - left on matched pairs whose totals differ
+        lt_, rt_ = (row["left"] or {}).get("total"), (row["right"] or {}).get("total")
+        if row["status"] == "mismatched" and "total" in row["mismatched_fields"] and lt_ and rt_:
+            cur = (row["right"] or {}).get("currency") or (row["left"] or {}).get("currency") or "?"
+            disputed[cur] = disputed.get(cur, Decimal(0)) + Decimal(rt_) - Decimal(lt_)
+    single = next(iter(by_cur.values())) if len(by_cur) == 1 else None
     summary = {
         "left_records": len(left), "right_records": len(right),
         "matched": sum(1 for r in rows if r["status"] == "matched"),
         "mismatched": sum(1 for r in rows if r["status"] == "mismatched"),
         "missing_in_right": sum(1 for r in rows if r["status"] == "missing_in_right"),
         "missing_in_left": sum(1 for r in rows if r["status"] == "missing_in_left"),
-        "left_total": _s(lt), "right_total": _s(rt), "total_difference": _s(rt - lt),
+        "totals_by_currency": {c: {"left": _s(v["left"]), "right": _s(v["right"]), "difference": _s(v["right"] - v["left"])}
+                               for c, v in sorted(by_cur.items())},
+        "disputed_by_currency": {c: _s(v) for c, v in sorted(disputed.items())},
+        # single-currency convenience fields (null when several currencies are involved)
+        "currency": next(iter(by_cur)) if single else None,
+        "left_total": _s(single["left"]) if single else None,
+        "right_total": _s(single["right"]) if single else None,
+        "total_difference": _s(single["right"] - single["left"]) if single else None,
         "mismatches_by_field": _count_fields(rows),
     }
     summary["match_rate"] = round(summary["matched"] / max(1, max(len(left), len(right))), 4)

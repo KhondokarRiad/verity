@@ -207,6 +207,13 @@ LEGAL_START = re.compile(r"^(?:&\s*)?(?:co\.?|company|gmbh|kgaa|kg|ag|ltd\.?|lim
 ADDRESS_LIKE = re.compile(r"\b(?:flat|apt|apartment|unit|studio|suite|building|block|house|floor|room)\s+\d|\d.*,|,.*\d", re.IGNORECASE)
 
 
+def _identifier_like(text: str) -> bool:
+    """Document numbers and codes ("INV-27800", "SI 22067", "2025/0519") rather than names."""
+    alnum = [c for c in text if c.isalnum()]
+    digits = sum(c.isdigit() for c in alnum)
+    return bool(alnum) and (digits / len(alnum) >= 0.4 or bool(re.fullmatch(r"[A-Z]{1,6}[\s#:/-]*\d[\d\s/-]*", text.strip())))
+
+
 @dataclass
 class Candidate:
     field: str
@@ -396,6 +403,8 @@ class HeuristicExtractor:
                     sc += 0.02 * (t.order / max(1, len(self.lines)))
                 if s and t and tax_cand and _close(s.value + tax_cand.value, t.value):
                     sc += 1.0
+                elif self._tax_from_difference(s, tax_cand, t) is not None:
+                    sc += 0.8  # the tax's visible digits confirm total - subtotal (leading digits lost)
                 elif s and t and not tax_cand and _close(s.value, t.value):
                     sc += 0.4
                 if s and line_sum is not None and _close(line_sum, s.value):
@@ -408,6 +417,7 @@ class HeuristicExtractor:
                     best_combo = (sc, s, tax_cand, t)
         if best_combo:
             _, s, tx, t = best_combo
+            tx = self._complete_tax(s, tx, t)
             if s:
                 chosen["subtotal"] = s
             if tx:
@@ -417,15 +427,27 @@ class HeuristicExtractor:
         return chosen
 
     def _with_ocr_alternatives(self, cands: list[Candidate]) -> list[Candidate]:
-        """On OCR pages a currency symbol is often read as a digit ("₹1,34,937.94" ->
-        "21,34,937.94"). Offer the value without that leading character as a weaker
-        alternative; it can only win when the printed subtotal / tax / total agree with
-        it, and it is always flagged for review through its low confidence and note."""
+        """Two common OCR misreads of amounts get repaired alternatives:
+
+        * a currency symbol read as a digit ("₹1,34,937.94" -> "21,34,937.94"): the value
+          without that leading character;
+        * separators broken apart by a poor scan ("£22, 144, 72." or "6.    185,15"), which
+          leaves only a fragment ("22", "6") as the parsed value: the whole amount.
+
+        Alternatives are weaker than what was read. They win only when the other amounts on
+        the page support them (subtotal + tax = total, the line items, or a subtotal that
+        would otherwise exceed the total), and the note raises OCR_CORRECTED for review."""
         out = list(cands)
         for c in cands:
             page = self.pages.get(c.line.page)
             if page is None or page.source != "ocr":
                 continue
+            for value, run in _spaced_amounts(_tail_text(c)):
+                if value != c.value and value > 0:
+                    out.append(Candidate(c.field, value, c.score * 0.55, c.line, c.segment, run, c.order,
+                                         c.label_strength,
+                                         c.notes + (f"OCR correction: '{run}' read as one amount whose "
+                                                    "separators the scan broke apart",)))
             raw = c.raw.strip()
             if len(raw) < 5 or raw[0] not in "23456789%SsFfXxZzR":
                 continue
@@ -437,6 +459,35 @@ class HeuristicExtractor:
                                  c.notes + (f"OCR correction: leading '{raw[0]}' read as a currency symbol "
                                             "(confirmed by subtotal + tax = total)",)))
         return out
+
+    def _tax_from_difference(self, s: Candidate | None, tx: Candidate | None, t: Candidate | None) -> Decimal | None:
+        """A poor scan can lose the leading digits of the tax ("a 690. 79" for 3,690.79). When
+        total - subtotal ends in exactly the digits that are visible (at least four of them),
+        that difference is the tax. Returns it, or None when the evidence is not there."""
+        if not (s and tx and t) or _close(s.value + tx.value, t.value):
+            return None
+        page = self.pages.get(tx.line.page)
+        if page is None or page.source != "ocr":
+            return None
+        diff = t.value - s.value
+        if diff <= 0:
+            return None
+        runs = _AMOUNT_RUN.findall(_tail_text(tx))
+        seen = "".join(ch for ch in (runs[-1] if runs else "") if ch.isdigit())
+        want = format(diff.quantize(Decimal("0.01")), "f").replace(".", "")
+        if len(seen) < 4 or len(want) <= len(seen) or not want.endswith(seen):
+            return None
+        return diff
+
+    def _complete_tax(self, s: Candidate | None, tx: Candidate | None, t: Candidate | None) -> Candidate | None:
+        """Replace a tax that lost its leading digits (see _tax_from_difference); the note
+        raises OCR_CORRECTED so a person confirms it."""
+        diff = self._tax_from_difference(s, tx, t)
+        if diff is None or tx is None:
+            return tx
+        return Candidate("tax", diff, tx.score * 0.55, tx.line, tx.segment, tx.raw, tx.order, tx.label_strength,
+                         tx.notes + (f"OCR correction: leading digits of the tax were lost; total - subtotal = "
+                                     f"{diff} ends in the printed digits",))
 
     def _choose_tax(self, taxes: list[Candidate]) -> Candidate | None:
         if not taxes:
@@ -522,7 +573,7 @@ class HeuristicExtractor:
                 name = _valid_name(t, allow_title=False)
                 if not name or name.lower() == customer_name:
                     continue
-                if TITLE_WORDS.match(name):
+                if TITLE_WORDS.match(name) or _identifier_like(name):
                     continue
                 score = 0.42
                 tail = " ".join(name.split()[-3:])
@@ -670,6 +721,36 @@ class HeuristicExtractor:
 # --------------------------------------------------------------------------- #
 # helpers
 # --------------------------------------------------------------------------- #
+_AMOUNT_RUN = re.compile(r"\d[\d\s,.'’]*\d")
+
+
+def _spaced_amounts(text: str) -> list[tuple[Decimal, str]]:
+    """Amounts whose separators a poor scan broke apart: "“18, 453, 93." -> 18453.93,
+    "6.    185,15" -> 6185.15. Only digit groups shaped like money qualify (1-3 digits,
+    then 3-digit groups, then exactly 2 decimals) and at least one space must be inside,
+    the mark of a broken token; "1,344.66" or "083.271.36" are left alone."""
+    out: list[tuple[Decimal, str]] = []
+    for m in _AMOUNT_RUN.finditer(text):
+        run = m.group(0)
+        if not any(ch.isspace() for ch in run):
+            continue
+        groups = re.findall(r"\d+", run)
+        if len(groups) < 2 or len(groups[-1]) != 2 or not 1 <= len(groups[0]) <= 3:
+            continue
+        if any(len(g) != 3 for g in groups[1:-1]):
+            continue
+        out.append((Decimal("".join(groups[:-1]) + "." + groups[-1]), run))
+    return out
+
+
+def _tail_text(c: Candidate) -> str:
+    """The value text of a candidate: its segment and the rest of the line to the right
+    (OCR may split one amount over two segments: "6." | "185,15 €")."""
+    segs = c.line.segments
+    idx = next((i for i, sg in enumerate(segs) if sg is c.segment), None)
+    return c.segment.text if idx is None else " ".join(sg.text for sg in segs[idx:])
+
+
 def _close(a: Decimal, b: Decimal, tol: Decimal = Decimal("0.02")) -> bool:
     try:
         return abs(a - b) <= max(tol, abs(b) * Decimal("0.00001"))

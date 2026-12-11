@@ -62,6 +62,7 @@ class FieldResult:
             "evidence": self.evidence.to_dict() if self.evidence else None,
             "raw": self.raw,
             "notes": self.notes,
+            "grounding": getattr(self, "grounding", None),
         }
 
 

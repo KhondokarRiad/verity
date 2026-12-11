@@ -7,13 +7,14 @@ import threading
 from decimal import Decimal
 
 import numpy as np
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Document, DocumentPage, Invoice, TextChunk
 from app.search.embeddings import get_embedder
 
 log = logging.getLogger(__name__)
+EMBED_MAX_CHARS = 1000
 
 
 def chunk_text(text: str, size: int, overlap: int) -> list[str]:
@@ -74,14 +75,67 @@ def build_chunks(doc_id, filename: str, pages: list[tuple[int, str]], invoices: 
     for inv in invoices:
         rows.append(TextChunk(document_id=doc_id, invoice_id=inv.id, page_number=inv.page_start, chunk_index=0,
                               kind="summary", text=invoice_summary(inv, filename)))
-    if rows:
-        embedder = get_embedder(settings)
-        for i in range(0, len(rows), 64):
-            part = rows[i:i + 64]
-            vecs = embedder.embed([r.text for r in part])
-            for r, v in zip(part, vecs, strict=True):
-                r.embedding = v.astype(np.float32)
+    # Short documents are fully searchable when processing ends. For long ones the vectors are added by a
+    # background job (record summaries first), so a 1,000-invoice file is reviewable as soon as it is validated;
+    # keyword search works immediately either way.
+    limit = settings.inline_embed_max_chunks
+    summaries = [r for r in rows if r.kind == "summary"]
+    if len(rows) <= limit:
+        _embed(rows, settings)
+    elif len(summaries) <= limit:
+        _embed(summaries, settings)
     return rows
+
+
+def embedding_text(text: str) -> str:
+    """What the embedding model sees: column padding and runs of spaces cost tokens but carry no meaning."""
+    return " ".join(text.split())[:EMBED_MAX_CHARS]
+
+
+def _embed(rows: list[TextChunk], settings, batch: int = 32) -> None:
+    if not rows:
+        return
+    embedder = get_embedder(settings)
+    for i in range(0, len(rows), batch):
+        part = rows[i:i + batch]
+        vecs = embedder.embed([embedding_text(r.text) for r in part])
+        for r, v in zip(part, vecs, strict=True):
+            r.embedding = v.astype(np.float32)
+
+
+def pending_embeddings(session: Session, doc_id) -> int:
+    return session.scalar(select(func.count(TextChunk.id)).where(TextChunk.document_id == doc_id,
+                                                                  TextChunk.embedding.is_(None))) or 0
+
+
+def embed_pending_chunks(doc_id, settings, batch: int = 16) -> int:
+    """Background job for long documents: add vectors to chunks stored without one.
+
+    Keyword search works as soon as a document is processed; this only completes semantic search.
+    Small batches keep the shared embedding model available to documents being processed.
+    """
+    from app.db.session import read_scope, session_scope
+
+    done = 0
+    for kind in ("summary", "page"):  # one summary per record: the most useful vectors come first
+        last_id = 0
+        while True:
+            with read_scope() as s:
+                rows = s.execute(select(TextChunk.id, TextChunk.text)
+                                 .where(TextChunk.document_id == doc_id, TextChunk.kind == kind,
+                                        TextChunk.embedding.is_(None), TextChunk.id > last_id)
+                                 .order_by(TextChunk.id).limit(batch)).all()
+            if not rows:
+                break
+            vecs = get_embedder(settings).embed([embedding_text(t) for _, t in rows])
+            with session_scope() as s:
+                for (cid, _), v in zip(rows, vecs, strict=True):
+                    s.execute(update(TextChunk).where(TextChunk.id == cid).values(embedding=v.astype(np.float32)))
+            done += len(rows)
+            last_id = rows[-1][0]
+    if done:
+        _VectorCache.invalidate()
+    return done
 
 
 def replace_chunks(session: Session, doc_id, rows: list[TextChunk]) -> None:
@@ -125,7 +179,9 @@ class _VectorCache:
 
     @classmethod
     def get(cls, session: Session) -> tuple[np.ndarray, np.ndarray]:
-        key = tuple(session.execute(select(func.count(TextChunk.id), func.max(TextChunk.id))).one())
+        # count(embedding) counts vectors, so chunks embedded later by a background job (possibly in
+        # another process) invalidate the cache too; max(id) catches re-indexed documents.
+        key = tuple(session.execute(select(func.count(TextChunk.embedding), func.max(TextChunk.id))).one())
         with cls._lock:
             if cls._key == key and cls._ids is not None and cls._mat is not None:
                 return cls._ids, cls._mat

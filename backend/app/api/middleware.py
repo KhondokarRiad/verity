@@ -32,11 +32,17 @@ def _route_template(scope) -> str:
     return getattr(route, "path", None) or "unmatched"
 
 
-def _client_ip(scope, trust_proxy: bool) -> str:
+def _client_ip(scope, trust_proxy: bool, hops: int = 1) -> str:
+    """Client address for rate limiting.
+
+    Behind ``hops`` trusted proxies the real client is the ``hops``-th address from the *right* of
+    X-Forwarded-For: entries further left were supplied by the client and can be forged."""
     if trust_proxy:
         for k, v in scope.get("headers", []):
             if k == b"x-forwarded-for":
-                return v.decode("latin-1").split(",")[0].strip()
+                parts = [p.strip() for p in v.decode("latin-1").split(",") if p.strip()]
+                if parts:
+                    return parts[max(len(parts) - max(hops, 1), 0)]
     client = scope.get("client")
     return client[0] if client else "unknown"
 
@@ -96,7 +102,7 @@ class VerityMiddleware:
         status_holder = {"status": 500}
         try:
             # --- rate limiting --------------------------------------------------
-            ip = _client_ip(scope, s.trust_proxy_headers)
+            ip = _client_ip(scope, s.trust_proxy_headers, s.proxy_hops)
             if path.startswith("/api/"):
                 if path.endswith("/auth/login"):
                     bucket, limit = "login", s.login_rate_limit_per_minute

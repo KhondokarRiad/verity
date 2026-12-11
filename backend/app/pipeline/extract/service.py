@@ -10,6 +10,7 @@ sheets --> ledger / line-level tables --> ledger extractor
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -77,6 +78,13 @@ class ExtractionService:
         # cover / terms / summary pages inside a batch: keep only when nothing else looks like an invoice
         if any(_looks_like_invoice(h) for _, h in work):
             work = [(u, h) for u, h in work if _looks_like_invoice(h)]
+        else:
+            # nothing readable as an invoice: keep a record for manual entry only when the text at least
+            # talks like a financial document (e.g. a badly scanned invoice), not for letters or reports
+            kept = [(u, h) for u, h in work if _invoice_vocabulary(u)]
+            if len(kept) < len(work):
+                report.warnings.append(f"{len(work) - len(kept)} segment(s) contain no invoice content")
+            work = kept
 
         if self.llm is None or not work:
             return [h for _, h in work]
@@ -186,6 +194,15 @@ class ExtractionService:
                 report.warnings.append(f"{len(dropped)} sheet(s) without invoice data ignored")
             results = [r for r in results if _looks_like_invoice(r)]
         return results, pages
+
+
+_INVOICE_WORDS = re.compile(
+    r"(?i)\b(invoice|receipt|bill(?:ed)?\s+to|tax\s+invoice|credit\s+note|statement\s+of\s+account|rechnung|facture|"
+    r"factura|fattura|amount\s+(?:due|payable)|balance\s+due|grand\s+total|sub\s*-?\s*total|total\s+due|vat|gst)\b")
+
+
+def _invoice_vocabulary(pages: list[PageContent]) -> bool:
+    return any(_INVOICE_WORDS.search(line.text) for p in pages for line in p.lines)
 
 
 def _looks_like_invoice(ext: InvoiceExtraction) -> bool:

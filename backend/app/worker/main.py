@@ -18,6 +18,7 @@ from app.core.config import get_settings
 from app.core.errors import VerityError
 from app.core.logging import configure_logging, job_id_var
 from app.pipeline.runner import mark_failed, mark_retrying, process_document
+from app.search.index import embed_pending_chunks
 from app.worker import queue
 
 log = logging.getLogger("verity.worker")
@@ -55,7 +56,7 @@ class Worker:
                 if time.time() - last_recover > 60:
                     queue.recover_stale()
                     last_recover = time.time()
-                job = queue.claim(worker_id)
+                job = queue.claim(worker_id, kinds=(queue.PROCESS_DOCUMENT, queue.EMBED_CHUNKS))
             except Exception:
                 log.exception("job claim failed")
                 self.stop.wait(5)
@@ -79,6 +80,11 @@ class Worker:
         hb = threading.Thread(target=beat, daemon=True)
         hb.start()
         try:
+            if job.kind == queue.EMBED_CHUNKS:
+                if job.document_id is not None:
+                    embed_pending_chunks(job.document_id, get_settings())
+                queue.complete(job.id)
+                return
             if job.kind != queue.PROCESS_DOCUMENT or job.document_id is None:
                 queue.fail(job.id, error_code="UNKNOWN_JOB", message=f"unknown job kind {job.kind}", retryable=False)
                 return
@@ -101,7 +107,7 @@ class Worker:
 
     def _handle_failure(self, job: queue.ClaimedJob, code: str, message: str, retryable: bool) -> None:
         new_status = queue.fail(job.id, error_code=code, message=message, retryable=retryable)
-        if job.document_id is None:
+        if job.document_id is None or job.kind != queue.PROCESS_DOCUMENT:
             return
         if new_status == "queued":
             mark_retrying(job.document_id, job.id, code, message)
@@ -115,7 +121,7 @@ def _warm_up() -> None:
         from app.search.embeddings import get_embedder
 
         get_embedder(get_settings()).embed(["warm-up"])
-    except Exception:  # noqa: BLE001 - warm-up is best effort
+    except Exception:
         log.warning("embedding warm-up failed", exc_info=True)
 
 

@@ -21,6 +21,12 @@ QUEUE_DEPTH = Gauge("verity_jobs", "Jobs by status", ["status"])
 DOCS = Gauge("verity_documents", "Documents by status", ["status"])
 
 
+@router.get("/", include_in_schema=False)
+def root() -> dict[str, str]:
+    return {"name": "Verity Document Intelligence API", "version": __version__, "docs": "/docs",
+            "openapi": "/openapi.json", "health": "/api/v1/health"}
+
+
 @router.get("/api/v1/health", summary="Liveness probe")
 def health() -> dict[str, str]:
     return {"status": "ok", "version": __version__}

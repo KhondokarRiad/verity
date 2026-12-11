@@ -54,15 +54,35 @@ class FastEmbedEmbedder:
     def embed(self, texts: list[str], *, query: bool = False) -> np.ndarray:
         if not texts:
             return np.zeros((0, self.dim), dtype=np.float32)
+        # A batch is padded to its longest text, so one page chunk in a batch of short record summaries
+        # makes every summary cost as much as a page (an AP ledger's 11 chunks: 2.2 s instead of 0.4 s).
+        # Embed in length order, in batches of similar length.
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        arr = np.empty((len(texts), self.dim), dtype=np.float32)
         with self._lock:  # onnxruntime sessions are not re-entrant across our threads
-            if query:
-                vecs = list(self._model.query_embed(texts))
-            else:
-                vecs = list(self._model.embed(texts, batch_size=32))
-        arr = np.asarray(vecs, dtype=np.float32)
+            for batch in length_batches([len(texts[i]) for i in order]):
+                idx = [order[i] for i in batch]
+                part = [texts[i] for i in idx]
+                vecs = self._model.query_embed(part) if query else self._model.embed(part, batch_size=len(part))
+                arr[idx] = np.asarray(list(vecs), dtype=np.float32)
         norms = np.linalg.norm(arr, axis=1, keepdims=True)
         norms[norms == 0] = 1.0
         return arr / norms
+
+
+def length_batches(sorted_lengths: list[int], max_batch: int = 16, max_ratio: float = 1.5) -> list[list[int]]:
+    """Split positions of an ascending length list into batches whose longest text is at most
+    ``max_ratio`` times the shortest (plus a small floor, so tiny texts still batch together)."""
+    batches: list[list[int]] = []
+    cur: list[int] = []
+    for i, n in enumerate(sorted_lengths):
+        if cur and (len(cur) >= max_batch or n > max(sorted_lengths[cur[0]], 64) * max_ratio):
+            batches.append(cur)
+            cur = []
+        cur.append(i)
+    if cur:
+        batches.append(cur)
+    return batches
 
 
 _embedder = None
