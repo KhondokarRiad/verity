@@ -11,6 +11,7 @@ htmlcov/
 
 # Runtime data (uploaded files, local SQLite DB, model caches)
 backend/data/
+backend/data-demo/
 data/
 .cache/
 *.db
@@ -34,7 +35,12 @@ next-env.d.ts
 # Evaluation artifacts that are regenerated (the committed report lives in docs/)
 eval/dataset/
 eval/work/
+eval/bench/
+eval/smoke/
 eval/results/raw/
+eval/results/smoke/
+backend/pytest-report.xml
+walkthrough-out/
 
 # OS / editors
 .DS_Store
