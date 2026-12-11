@@ -11,9 +11,16 @@ records.
 
 ![Reviewing an invoice: values with their evidence boxes, the issue found, and a one-click fix](docs/images/review.png)
 
-**[Walkthrough video (2½ min)](docs/WALKTHROUGH.md)** · **[Evaluation report](docs/EVALUATION.md)** ·
+**[Live demo](https://verity-ten-lilac.vercel.app)** ·
+**[Walkthrough video (2½ min)](https://verity-ten-lilac.vercel.app/walkthrough.webm)** ([chapters](docs/WALKTHROUGH.md)) ·
+**[Evaluation report](docs/EVALUATION.md)** ·
 [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [REST API](docs/API.md) ·
 [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [AI prompts and disclosure](docs/AI_DISCLOSURE.md)
+
+The live demo runs on free hosting. After 15 minutes without visitors the API sleeps, so the first page can take
+about a minute, and the demo starts empty after every restart. Sign in as `admin@verity.local`; the password is
+shared with reviewers together with the submission rather than published here. See
+[Hosted demo](#hosted-demo-render--vercel) for how it is set up.
 
 ## Highlights
 
@@ -121,6 +128,29 @@ cp .env.example .env              # set JWT_SECRET (48+ random characters) and A
 docker compose up --build         # web app on :3000, API on 127.0.0.1:8000
 docker compose up --scale worker=3 -d   # more workers; they share the queue safely
 ```
+
+### Hosted demo (Render + Vercel)
+
+The [live demo](https://verity-ten-lilac.vercel.app) runs this repository on two free plans:
+
+- **API on Render**, defined by [`render.yaml`](render.yaml), a Render Blueprint. It builds `backend/Dockerfile` and
+  runs the job worker inside the API process. Render generates `JWT_SECRET` and `ADMIN_PASSWORD`; the password is
+  under the service's **Environment** tab, where it can also be replaced. The Blueprint was created from the public
+  repository URL, so Render is not told about pushes: redeploy the API from its Render page after changing it.
+- **Web app on Vercel**, with the project root set to `frontend`, `VERITY_API_URL` set to the Render URL and
+  `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=false`. The web app forwards `/api/v1`, `/docs` and `/openapi.json` to the API, so
+  the session cookie stays first-party and no CORS is needed. Pushes to `main` redeploy it.
+
+The free API instance has 512 MB of memory, a tenth of a CPU and no persistent disk, so the demo differs from a real
+deployment:
+
+- **Search vectors come from the hashing embedder**, not the ONNX model. On the development machine, processing the
+  23 sample files peaked at about 190 MB with it and about 400 MB with the model, before OCR's own ~80 MB.
+- **Data lasts until the next restart.** The SQLite database and uploaded files live on the container's disk, so the
+  demo starts empty after a deploy, a restart or 15 minutes without visitors. The admin account is recreated each
+  time.
+- **Processing is slower**, OCR especially, and uploads are capped at 25 MB per file, 20 files and 60 PDF pages.
+- **One rate limit for everyone.** Requests reach the API from Render's proxy, so all visitors share one bucket.
 
 ### Optional: extraction with Claude
 
@@ -279,8 +309,12 @@ The threat table and production checklist are in [SECURITY.md](docs/SECURITY.md)
 
 - **The Claude path was not tested live.** It is tested with a stubbed client. Every evaluation number comes from
   the layout parser alone.
-- **Docker Compose and CI have not run.** Docker was not available on the development machine, and the repository
-  has not been pushed, so GitHub Actions has never run. Everything else was run locally on Windows 11.
+- **The Docker Compose stack has not been run.** Docker is not installed on the development machine, so the
+  PostgreSQL + pgvector setup with separate workers is untested. The API's Docker image itself is built by Render and
+  serves the hosted demo, and GitHub Actions runs the tests, an evaluation smoke run and the frontend build on every
+  push.
+- **The hosted demo is a free-plan demo**, not a production deployment. [Hosted demo](#hosted-demo-render--vercel)
+  lists what it gives up.
 - **Accuracy is lowest on the hardest inputs:** low-quality scans and faxes, and the held-out statement layout,
   whose invoice number is missed. That miss also hides some ledger mismatches. The [evaluation](docs/EVALUATION.md)
   breaks this down.

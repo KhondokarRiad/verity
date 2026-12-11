@@ -140,8 +140,10 @@ evaluation on the development machine, and fixed the problems those runs exposed
 * a reconciliation summary that added amounts in different currencies together
 
 The agent also scripted and recorded the captioned [walkthrough video](WALKTHROUGH.md) through the real UI. A narrated
-recording by the engineer is planned from the script in the same file. Commits made by the agent carry a
-`Co-Authored-By: Claude` trailer.
+recording by the engineer is planned from the script in the same file. It also set up the
+[hosted demo](../README.md#hosted-demo-render--vercel): it wrote `render.yaml`, measured the API's memory to fit
+Render's free plan, and created the Render service and the Vercel project through the browser. The engineer did the
+sign-ins and identity checks. Commits made by the agent carry a `Co-Authored-By: Claude` trailer.
 
 How the work was steered:
 

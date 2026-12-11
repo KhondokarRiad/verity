@@ -4,8 +4,8 @@ Two layers check the system:
 
 1. **Automated tests** (`backend/tests`, pytest): 110 tests, under a minute on a laptop. They cover every stage
    of the pipeline, the API and the failure paths. The CI workflow (`.github/workflows/ci.yml`) runs them on every
-   push, together with an evaluation smoke run and the frontend type check and build. The workflow has not run yet,
-   because the repository has not been pushed.
+   push, together with an evaluation smoke run and the frontend type check and build. Every run so far has passed
+   ([GitHub Actions](https://github.com/KhondokarRiad/verity/actions)).
 2. **UI walkthrough** (`frontend/e2e/walkthrough.mjs`): drives the real web app through every main flow against a
    running instance, in Microsoft Edge via Playwright. It reports each step and saves a screenshot of any step that
    fails. This script recorded the [walkthrough video](WALKTHROUGH.md).
@@ -78,5 +78,5 @@ RAM. Software: Python 3.12.10, Tesseract 5.5.3, Node.js 24.14, Microsoft Edge 15
 | UI walkthrough | `node e2e/walkthrough.mjs` against a fresh instance | 9 of 9 steps passed, 23 sample files processed in 45 s |
 | Evaluation | `python eval/run_eval.py run …` | see [EVALUATION.md](EVALUATION.md) |
 
-Not run on this machine: the Docker Compose stack (Docker was not installed) and the GitHub Actions workflow (the
-repository has not been pushed).
+Not run on this machine: the Docker Compose stack (Docker was not installed). The GitHub Actions workflow runs on
+every push, and Render builds the API's Docker image for the [hosted demo](../README.md#hosted-demo-render--vercel).

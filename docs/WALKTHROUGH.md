@@ -1,8 +1,9 @@
 # Walkthrough
 
-**Video:** [`walkthrough.webm`](../frontend/public/walkthrough.webm) (about 2½ minutes, captioned, no audio). Any current
-browser plays it; drag it into a Chrome or Edge tab if your player does not. GitHub offers a file this large only as a
-download, so the video sits in the web app's `public` folder and the hosted web app serves it at `/walkthrough.webm`.
+**Video:** [watch it in the browser](https://verity-ten-lilac.vercel.app/walkthrough.webm) (about 2½ minutes,
+captioned, no audio). GitHub offers a file this large only as a download, so the file,
+[`walkthrough.webm`](../frontend/public/walkthrough.webm), sits in the web app's `public` folder and the hosted web
+app serves it. Any current browser plays it; drag a downloaded copy into a Chrome or Edge tab if your player does not.
 
 The video was recorded through the real UI on a fresh, empty instance. A reviewer signs in and uploads the 23 files
 in [`samples/`](../samples/README.md), and everything after that is what the system actually did with them. Nothing
