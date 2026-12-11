@@ -1,6 +1,6 @@
 """Encode walkthrough frames (frontend/e2e/walkthrough.mjs) into a WebM video with OpenCV (no ffmpeg install).
 
-    python scripts/encode_video.py <walkthrough-out> docs/walkthrough.webm [--fps 12]
+    python scripts/encode_video.py <walkthrough-out> frontend/public/walkthrough.webm [--fps 12]
 
 Frames arrive from the DevTools screencast only when the page repaints, with timestamps; the encoder turns them
 into a constant frame rate, holding the last frame through quiet periods and fast-forwarding the stretches the

@@ -2,11 +2,44 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
-import { Button, ErrorNote } from "@/components/ui";
-import { api } from "@/lib/api";
+import { Button, ErrorNote, Spinner } from "@/components/ui";
+import { api, API_BASE } from "@/lib/api";
 import type { User } from "@/lib/types";
+
+/** "slow" while the API has not answered its health check: a hosted demo on a free plan sleeps when idle
+ *  and needs up to a minute to start, so say so instead of letting the first sign-in fail silently. */
+function useServerState(): "checking" | "slow" | "ready" {
+  const [state, setState] = useState<"checking" | "slow" | "ready">("checking");
+  useEffect(() => {
+    let cancelled = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const slow = setTimeout(() => setState((s) => (s === "checking" ? "slow" : s)), 1500);
+    const ping = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/health`, { cache: "no-store" });
+        if (res.ok) {
+          if (!cancelled) setState("ready");
+          return;
+        }
+      } catch {
+        // not reachable yet
+      }
+      if (!cancelled) {
+        setState("slow");
+        retry = setTimeout(ping, 4000);
+      }
+    };
+    void ping();
+    return () => {
+      cancelled = true;
+      clearTimeout(slow);
+      clearTimeout(retry);
+    };
+  }, []);
+  return state;
+}
 
 const DEMO = [
   { role: "Admin", email: "admin@verity.local", password: "ChangeMe!2024" },
@@ -22,6 +55,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const server = useServerState();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,6 +81,15 @@ function LoginForm() {
           <h1 className="mt-4 text-xl font-semibold tracking-tight">Sign in to Verity</h1>
           <p className="mt-1 text-sm text-ink-2">Document intelligence for finance teams</p>
         </div>
+        {server === "slow" && (
+          <div role="status" className="mb-4 flex items-start gap-2.5 rounded-lg border border-line bg-surface-2 px-3.5 py-3 text-sm text-ink-2">
+            <Spinner className="mt-0.5 size-4 shrink-0" />
+            <span>
+              <span className="font-medium text-ink">Starting the server…</span> After a quiet period it can take up to a
+              minute to wake up. This message disappears when it is ready.
+            </span>
+          </div>
+        )}
         <form onSubmit={submit} className="space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm">
           <label className="block">
             <span className="mb-1 block text-sm font-medium">Email</span>

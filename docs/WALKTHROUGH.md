@@ -1,7 +1,8 @@
 # Walkthrough
 
-**Video:** [`walkthrough.webm`](walkthrough.webm) (about 2½ minutes, captioned, no audio). Any current browser plays it; drag
-it into a Chrome or Edge tab if your player does not.
+**Video:** [`walkthrough.webm`](../frontend/public/walkthrough.webm) (about 2½ minutes, captioned, no audio). Any current
+browser plays it; drag it into a Chrome or Edge tab if your player does not. GitHub offers a file this large only as a
+download, so the video sits in the web app's `public` folder and the hosted web app serves it at `/walkthrough.webm`.
 
 The video was recorded through the real UI on a fresh, empty instance. A reviewer signs in and uploads the 23 files
 in [`samples/`](../samples/README.md), and everything after that is what the system actually did with them. Nothing
@@ -43,7 +44,7 @@ OpenCV encodes them, so no browser download or ffmpeg is needed.
 scripts\demo-api.cmd          # terminal 1: API + worker on :8000 with an empty data folder (backend\data-demo)
 scripts\demo-web.cmd          # terminal 2: production build of the web app on :3000 (run `npm run build` first)
 cd frontend; node e2e/walkthrough.mjs ..\walkthrough-out
-cd ..; backend\.venv\Scripts\python scripts/encode_video.py walkthrough-out docs/walkthrough.webm --fps 10 --codec VP80
+cd ..; backend\.venv\Scripts\python scripts/encode_video.py walkthrough-out frontend/public/walkthrough.webm --fps 10 --codec VP80
 ```
 
 Delete `backend\data-demo` before recording again so the instance starts empty. The script prints one line per step

@@ -28,10 +28,13 @@ COPY --chown=verity:verity . .
 
 USER verity
 # Extra OCR languages are installed; enable them with e.g. OCR_LANG=eng+deu (slower, better on accented names).
+# Hosting platforms such as Render set PORT and WEB_CONCURRENCY (API processes) through the environment.
 ENV DATA_DIR=/data \
-    LOG_JSON=true
+    LOG_JSON=true \
+    PORT=8000 \
+    WEB_CONCURRENCY=2
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \
-  CMD curl -fsS http://127.0.0.1:8000/api/v1/health || exit 1
+  CMD curl -fsS "http://127.0.0.1:${PORT}/api/v1/health" || exit 1
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --workers \"$WEB_CONCURRENCY\""]

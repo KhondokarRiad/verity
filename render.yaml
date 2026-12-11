@@ -1,0 +1,53 @@
+# Render Blueprint for the hosted demo of the API (https://render.com/docs/blueprint-spec).
+# The web app runs on Vercel and proxies /api/v1 to this service, so browsers never call it directly.
+#
+# The free plan has 512 MB of memory, a tenth of a CPU and no persistent disk:
+#   * one API process with the job worker inside it, and one OCR process;
+#   * search vectors come from the hashing embedder: measured on the 23 sample files, the API peaked at
+#     ~190 MB with it (plus ~80 MB for Tesseract) against ~400 MB with the ONNX model loaded;
+#   * the SQLite database and uploaded files live on the container's disk, so the demo starts empty
+#     after every restart or deploy, and after 15 minutes without requests (the service then sleeps);
+#   * scanned pages take tens of seconds each.
+# A larger instance with a disk (or PostgreSQL plus object storage) removes these limits; see docker-compose.yml.
+services:
+  - type: web
+    name: verity-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET
+        generateValue: true # random 256-bit value created by Render
+      - key: ADMIN_PASSWORD
+        sync: false # Render asks for it when the Blueprint is created
+      - key: ADMIN_EMAIL
+        value: admin@verity.local
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: EMBEDDED_WORKER
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: WORKER_CONCURRENCY
+        value: "1"
+      - key: OCR_WORKERS
+        value: "1"
+      - key: LLM_CONCURRENCY
+        value: "1"
+      - key: EMBEDDING_PROVIDER
+        value: hash
+      - key: MALLOC_ARENA_MAX # fewer glibc malloc arenas: lower memory for a threaded Python process
+        value: "2"
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: MAX_FILES_PER_UPLOAD
+        value: "20"
+      - key: MAX_PDF_PAGES
+        value: "60"
+      - key: METRICS_ENABLED
+        value: "false"

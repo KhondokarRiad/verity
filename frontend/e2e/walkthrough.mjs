@@ -2,7 +2,7 @@
 //
 //   scripts\demo-api.cmd  +  scripts\demo-web.cmd   (empty system on :8000 / :3000)
 //   node e2e/walkthrough.mjs <out-dir>               (frames + screenshots + timeline)
-//   python ../scripts/encode_video.py <out-dir> ../docs/walkthrough.webm
+//   python ../scripts/encode_video.py <out-dir> public/walkthrough.webm
 //
 // Uses the installed Microsoft Edge (Playwright channel "msedge") and the DevTools screencast, so no extra
 // browser or video tooling has to be downloaded. Everything happens through the real UI and API.
