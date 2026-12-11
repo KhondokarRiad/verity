@@ -143,7 +143,8 @@ The agent also scripted and recorded the captioned [walkthrough video](WALKTHROU
 recording by the engineer is planned from the script in the same file. It also set up the
 [hosted demo](../README.md#hosted-demo-render--vercel): it wrote `render.yaml`, measured the API's memory to fit
 Render's free plan, and created the Render service and the Vercel project through the browser. The engineer did the
-sign-ins and identity checks. Commits made by the agent carry a `Co-Authored-By: Claude` trailer.
+sign-ins and identity checks. The commits are published under the engineer's name only, without a co-author line;
+this document is the record of the agent's part.
 
 How the work was steered:
 
