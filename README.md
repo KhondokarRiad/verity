@@ -18,9 +18,9 @@ records.
 [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [AI prompts and disclosure](docs/AI_DISCLOSURE.md)
 
 The live demo runs on free hosting. After 15 minutes without visitors the API sleeps, so the first page can take
-about a minute, and the demo starts empty after every restart. Sign in as `admin@verity.local`; the password is
-shared with reviewers together with the submission rather than published here. See
-[Hosted demo](#hosted-demo-render--vercel) for how it is set up.
+about a minute, and the demo starts empty after every restart: upload files from [`samples/`](samples/README.md) to
+try it. Sign in as `admin@verity.local`; the password is shared with reviewers together with the submission rather
+than published here. See [Hosted demo](#hosted-demo-render--vercel) for how it is set up.
 
 ## Highlights
 
