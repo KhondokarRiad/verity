@@ -2,7 +2,7 @@
 
 Two layers check the system:
 
-1. **Automated tests** (`backend/tests`, pytest): 110 tests, under a minute on a laptop. They cover every stage
+1. **Automated tests** (`backend/tests`, pytest): 111 tests, under a minute on a laptop. They cover every stage
    of the pipeline, the API and the failure paths. The CI workflow (`.github/workflows/ci.yml`) runs them on every
    push, together with an evaluation smoke run and the frontend type check and build. Every run so far has passed
    ([GitHub Actions](https://github.com/KhondokarRiad/verity/actions)).
@@ -66,16 +66,16 @@ missing value to `field_errors.jsonl`, so each number in the report can be trace
 
 ## Latest local run
 
-11 December 2026, on Windows 11 Pro (build 26200) with an Intel Core i5-10210U (4 cores, 8 threads) and 3.8 GB
+12 December 2026, on Windows 11 Pro (build 26200) with an Intel Core i5-10210U (4 cores, 8 threads) and 3.8 GB
 RAM. Software: Python 3.12.10, Tesseract 5.5.3, Node.js 24.14, Microsoft Edge 158.
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests | `python -m pytest` (in `backend`) | **110 passed** in 36 s |
+| Backend tests | `python -m pytest` (in `backend`) | **111 passed** in 48 s |
 | Lint | `python -m ruff check app tests ../eval` | All checks passed |
 | Frontend type check | `npm run lint` (`tsc --noEmit`) | no errors |
 | Frontend production build | `npm run build` | compiled; 13 routes |
-| UI walkthrough | `node e2e/walkthrough.mjs` against a fresh instance | 9 of 9 steps passed, 23 sample files processed in 45 s |
+| UI walkthrough | `node e2e/walkthrough.mjs` against a fresh instance | 9 of 9 steps passed, 23 sample files processed in 43 s |
 | Evaluation | `python eval/run_eval.py run …` | see [EVALUATION.md](EVALUATION.md) |
 
 Not run on this machine: the Docker Compose stack (Docker was not installed). The GitHub Actions workflow runs on

@@ -114,3 +114,28 @@ export function humanize(s: string | null | undefined): string {
 export function fileKind(t: string): string {
   return { pdf: "PDF", image: "Image", xlsx: "Excel", xls: "Excel 97", csv: "CSV" }[t] ?? t.toUpperCase();
 }
+
+/** The dashboard's three kinds of file, in their fixed chart order (colour follows the kind, never its rank). */
+export const KINDS = [
+  { key: "pdf", label: "PDF", plural: "PDFs", color: "var(--series-1)" },
+  { key: "image", label: "Image", plural: "Images", color: "var(--series-2)" },
+  { key: "spreadsheet", label: "Spreadsheet", plural: "Spreadsheets", color: "var(--series-3)" },
+] as const;
+
+export function kindLabel(kind: string | null | undefined, plural = true): string {
+  const k = KINDS.find((x) => x.key === kind);
+  return k ? (plural ? k.plural : k.label) : "";
+}
+
+export function rangeLabel(days: number | null | undefined): string {
+  if (!days) return "All time";
+  if (days === 1) return "Today";
+  if (days === 365) return "Last 12 months";
+  return `Last ${days} days`;
+}
+
+/** Signed whole number: +3, −2, 0. */
+export function signed(n: number): string {
+  if (n === 0) return "0";
+  return `${n > 0 ? "+" : "−"}${new Intl.NumberFormat("en-US").format(Math.abs(n))}`;
+}

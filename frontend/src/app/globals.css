@@ -2,59 +2,95 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Design tokens. Chart + status colours follow the validated reference palette
-   (dataviz method): light and dark are selected separately, not auto-inverted. */
+/* Design tokens. The brand palette comes from Verity's illustration: warm cream paper, peach and sky
+   blobs, a periwinkle indigo and a coral accent, with a deep plum ink. Chart colours were derived from
+   those hues and validated with the dataviz checks (lightness band, chroma floor, colour-blind and
+   normal-vision separation, contrast against the card surface); light and dark are selected separately,
+   never auto-inverted. Status colours stay fixed and always come with an icon and a label. */
 :root {
   color-scheme: light;
-  --page: #f7f7f6;
-  --surface: #ffffff;
-  --surface-2: #f3f3f2;
-  --surface-3: #eaeae8;
-  --ink: #191919;
-  --ink-2: #5f5f5f;
-  --ink-3: #8a8a8a;
-  --line: #e7e7e7;
-  --line-strong: #c2c2c2;
-  --accent: #1b64be;
-  --accent-hover: #1757ac;
-  --accent-soft: #e9f1fc;
-  --accent-ink: #1757ac;
+  --page: #f8efe6;
+  --surface: #fffdfa;
+  --surface-2: #f7f0e8;
+  --surface-3: #efe5da;
+  --ink: #2a2638;
+  --ink-2: #5d586b;
+  --ink-3: #736d84;
+  --line: #ece2d7;
+  --line-strong: #d5c7b9;
+  --accent: #4b46ae;
+  --accent-hover: #3e3999;
+  --accent-soft: #ecebf9;
+  --accent-ink: #433e9f;
+  --coral: #de6c4d;
+  --coral-soft: #fce6dd;
+  --coral-ink: #a3442a;
+  --sky: #c1d2e6;
+  --sky-soft: #e6eff9;
+  --peach: #fccbb5;
+  --peach-soft: #fdece2;
   --good: #0aac23;
   --good-ink: #006c10;
-  --good-soft: #e8f6ea;
+  --good-soft: #e5f4e6;
   --warn: #fbb315;
   --warn-ink: #7a5300;
-  --warn-soft: #fef4dc;
+  --warn-soft: #fdf1d6;
   --serious: #f18a59;
   --bad: #dc3c3d;
   --bad-ink: #b42324;
-  --bad-soft: #fcecec;
-  --info: #257de0;
-  --info-soft: #e9f1fc;
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --mark: rgba(251, 179, 21, 0.30);
+  --bad-soft: #fbe8e6;
+  --info: #3a82c4;
+  --info-soft: #e6eff9;
+  /* a neutral block (in progress, rejected) that takes the near-black label in both modes */
+  --neutral-fill: #b3acbf;
+  /* categorical: indigo, coral, sky, berry, green, violet, red, teal (adjacent-safe in this order;
+     the first three are also safe as all pairs) */
+  --series-1: #4b46ae;
+  --series-2: #de6c4d;
+  --series-3: #4999d6;
+  --series-4: #a93772;
+  --series-5: #33903c;
+  --series-6: #8d4fbc;
+  --series-7: #cc323e;
+  --series-8: #058d85;
+  /* ordinal: one indigo ramp for ordered buckets, light end still 2:1 on the surface */
+  --ord-1: #a5ade4;
+  --ord-2: #868ed8;
+  --ord-3: #686fcb;
+  --ord-4: #4f52b3;
+  --ord-5: #3a3990;
+  --grid: #efe6dc;
+  --axis: #d3c5b8;
+  --mark: rgba(251, 179, 21, 0.3);
   --mark-strong: rgba(251, 179, 21, 0.55);
   --mark-ring: #d28e05;
+  --card-shadow: 0 1px 2px rgba(74, 52, 30, 0.05), 0 6px 18px -10px rgba(74, 52, 30, 0.16);
+  --blob-1: rgba(252, 203, 181, 0.5);
+  --blob-2: rgba(193, 210, 230, 0.6);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0b;
-  --surface: #191919;
-  --surface-2: #202020;
-  --surface-3: #2a2a2a;
-  --ink: #efefef;
-  --ink-2: #a3a3a3;
-  --ink-3: #7c7c7c;
-  --line: #303030;
-  --line-strong: #474747;
-  --accent: #2370cd;
-  --accent-hover: #338ced;
-  --accent-soft: rgba(51, 140, 237, 0.14);
-  --accent-ink: #84b9f3;
+  --page: #15131d;
+  --surface: #1e1b29;
+  --surface-2: #262335;
+  --surface-3: #2f2b40;
+  --ink: #f2ece4;
+  --ink-2: #b6afc2;
+  --ink-3: #8e889d;
+  --line: #322e44;
+  --line-strong: #4b4661;
+  --accent: #5d5ec4;
+  --accent-hover: #5253b5;
+  --accent-soft: #2c2a4a;
+  --accent-ink: #b0b2f6;
+  --coral: #e57253;
+  --coral-soft: #3a2526;
+  --coral-ink: #f4a48c;
+  --sky: #34425c;
+  --sky-soft: #222a3b;
+  --peach: #5a3b33;
+  --peach-soft: #2e2325;
   --good: #0aac23;
   --good-ink: #53c556;
   --good-soft: rgba(10, 172, 35, 0.14);
@@ -65,15 +101,30 @@
   --bad: #dc3c3d;
   --bad-ink: #f28b8b;
   --bad-soft: rgba(220, 60, 61, 0.16);
-  --info: #338ced;
-  --info-soft: rgba(51, 140, 237, 0.14);
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --grid: #303030;
-  --axis: #474747;
+  --info: #67a3e0;
+  --info-soft: rgba(103, 163, 224, 0.14);
+  --neutral-fill: #8e889d;
+  --series-1: #6566c9;
+  --series-2: #e57253;
+  --series-3: #67a3e0;
+  --series-4: #cb5e93;
+  --series-5: #54b05a;
+  --series-6: #a973d5;
+  --series-7: #e15055;
+  --series-8: #27aea5;
+  --ord-1: #4a4e99;
+  --ord-2: #6066c1;
+  --ord-3: #7981df;
+  --ord-4: #96a0f2;
+  --ord-5: #b6bffe;
+  --grid: #322e44;
+  --axis: #4b4661;
   --mark: rgba(251, 179, 21, 0.26);
   --mark-strong: rgba(251, 179, 21, 0.46);
   --mark-ring: #fbb315;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 22px -12px rgba(0, 0, 0, 0.5);
+  --blob-1: rgba(229, 114, 83, 0.1);
+  --blob-2: rgba(93, 94, 196, 0.16);
 }
 
 @theme inline {
@@ -90,6 +141,13 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-coral-ink: var(--coral-ink);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-peach: var(--peach);
+  --color-peach-soft: var(--peach-soft);
   --color-good: var(--good);
   --color-good-ink: var(--good-ink);
   --color-good-soft: var(--good-soft);
@@ -102,18 +160,29 @@
   --color-bad-soft: var(--bad-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-neutral-fill: var(--neutral-fill);
   --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --shadow-card: var(--card-shadow);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
 }
 
 @layer base {
-  html,
-  body {
-    background: var(--page);
+  /* The page colour and the illustration's soft peach and sky shapes sit on the root element, which
+     paints the whole canvas (a body background would end where the body's content ends). */
+  html {
+    background-color: var(--page);
+    background-image:
+      radial-gradient(46rem 30rem at -6% -14%, var(--blob-1), transparent 70%),
+      radial-gradient(52rem 34rem at 106% -10%, var(--blob-2), transparent 70%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     color: var(--ink);
   }
   body {
+    color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -146,5 +215,11 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  html {
+    background-image: none;
   }
 }

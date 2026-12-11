@@ -16,6 +16,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import CurrentUser, admin, reviewer, viewer
+from app.api.routes.stats import KINDS, window_start
 from app.core.config import get_settings
 from app.core.errors import ConflictError, NotFoundError, ValidationFailed, VerityError
 from app.db.models import (
@@ -159,6 +160,9 @@ def _type_from_ext(ext: str) -> str:
 def list_documents(
     status: str | None = Query(None, description="queued|processing|completed|needs_review|failed|active"),
     file_type: str | None = Query(None, description="pdf|image|xlsx|xls|csv"),
+    kind: Literal["pdf", "image", "spreadsheet"] | None = Query(
+        None, description="pdf|image|spreadsheet (xlsx, xls and csv), as on the dashboard"),
+    days: int | None = Query(None, ge=1, le=3650, description="Uploaded in the last N calendar days, today included"),
     q: str | None = Query(None, max_length=200, description="Filename contains"),
     page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=200),
     sort: Literal["newest", "oldest", "name", "status", "size"] = "newest",
@@ -171,6 +175,10 @@ def list_documents(
         stmt = stmt.where(Document.status == status)
     if file_type:
         stmt = stmt.where(Document.file_type == file_type)
+    if kind:
+        stmt = stmt.where(Document.file_type.in_(KINDS[kind]))
+    if days:
+        stmt = stmt.where(Document.created_at >= window_start(days))
     if q:
         stmt = stmt.where(Document.filename.ilike(f"%{q}%"))
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0

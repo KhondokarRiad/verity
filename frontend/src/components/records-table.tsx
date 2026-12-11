@@ -6,9 +6,9 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, API_BASE, qs } from "@/lib/api";
-import { date, humanize, money } from "@/lib/format";
+import { date, humanize, kindLabel, money, rangeLabel } from "@/lib/format";
 import type { PageOf, RecordSummary } from "@/lib/types";
-import { Badge, Card, Confidence, EmptyState, ErrorNote, Loading, Pagination, RecordStatusBadge, Select, TextInput } from "./ui";
+import { Badge, Card, Confidence, EmptyState, ErrorNote, FilterChips, Loading, Pagination, RecordStatusBadge, Select, TextInput } from "./ui";
 
 export const REASON_TONE: Record<string, "bad" | "warn" | "info"> = {
   MISSING_REQUIRED_FIELD: "bad",
@@ -69,8 +69,16 @@ export function RecordsTable({ fixed = {}, showStatusFilter = true, exportable =
     date_to: get("date_to"),
     min_total: get("min_total"),
     max_total: get("max_total"),
+    supplier: get("supplier"),
+    kind: get("kind"),
+    days: get("days"),
     sort: get("sort") || "newest",
   };
+  const chips = [
+    ...(filters.days ? [{ key: "days", label: `Uploaded: ${rangeLabel(Number(filters.days)).toLowerCase()}`, onClear: () => set({ days: null }) }] : []),
+    ...(filters.kind ? [{ key: "kind", label: `From ${kindLabel(filters.kind).toLowerCase()}`, onClear: () => set({ kind: null }) }] : []),
+    ...(filters.supplier ? [{ key: "supplier", label: `Supplier: ${filters.supplier}`, onClear: () => set({ supplier: null }) }] : []),
+  ].filter((c) => !(c.key in fixed));
   const query = useQuery({
     queryKey: ["records", filters, page],
     queryFn: () => api<PageOf<RecordSummary>>(`/invoices${qs({ ...filters, page, page_size: 25 })}`),
@@ -145,12 +153,17 @@ export function RecordsTable({ fixed = {}, showStatusFilter = true, exportable =
         {exportable && (
           <a
             href={`${API_BASE}/invoices/export.csv${qs({ ...filters })}`}
-            className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-md border border-line-strong/70 bg-surface px-3 text-sm shadow-sm hover:bg-surface-2"
+            className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg border border-line-strong/80 bg-surface px-3 text-sm shadow-sm hover:bg-surface-2"
           >
             <Download className="size-4" aria-hidden /> Export CSV
           </a>
         )}
       </div>
+      {chips.length > 0 && (
+        <div className="px-4 pb-3">
+          <FilterChips items={chips} onClearAll={() => set({ days: null, kind: null, supplier: null })} />
+        </div>
+      )}
       {query.isLoading ? (
         <Loading />
       ) : query.error ? (

@@ -11,6 +11,7 @@ import {
   Info,
   Loader2,
   ShieldCheck,
+  X,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,10 +25,10 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "good";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-white hover:bg-accent-hover border border-transparent shadow-sm",
-  secondary: "bg-surface text-ink border border-line-strong/70 hover:bg-surface-2 shadow-sm",
+  primary: "bg-accent text-white hover:bg-accent-hover border border-transparent shadow-sm shadow-accent/20",
+  secondary: "bg-surface text-ink border border-line-strong/80 hover:bg-surface-2 shadow-sm",
   ghost: "bg-transparent text-ink-2 hover:text-ink hover:bg-surface-2 border border-transparent",
-  danger: "bg-surface text-bad-ink border border-line-strong/70 hover:bg-bad-soft shadow-sm",
+  danger: "bg-surface text-bad-ink border border-line-strong/80 hover:bg-bad-soft shadow-sm",
   good: "bg-good-ink text-white hover:opacity-90 border border-transparent shadow-sm",
 };
 
@@ -40,9 +41,9 @@ export const Button = forwardRef<
       ref={ref}
       disabled={disabled || loading}
       className={cx(
-        "inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors select-none",
+        "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors select-none",
         "disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap",
-        size === "sm" ? "h-7 px-2.5 text-xs" : "h-9 px-3.5 text-sm",
+        size === "sm" ? "h-7 rounded-md px-2.5 text-xs" : "h-9 px-3.5 text-sm",
         VARIANTS[variant],
         className,
       )}
@@ -56,7 +57,7 @@ export const Button = forwardRef<
 
 export function Card({ className, children, ...rest }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx("rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)]", className)} {...rest}>
+    <div className={cx("rounded-xl border border-line bg-surface shadow-card", className)} {...rest}>
       {children}
     </div>
   );
@@ -64,7 +65,7 @@ export function Card({ className, children, ...rest }: { className?: string; chi
 
 export function CardHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+    <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3.5">
       <div className="min-w-0">
         <h2 className="text-sm font-semibold text-ink">{title}</h2>
         {subtitle && <p className="mt-0.5 text-xs text-ink-2">{subtitle}</p>}
@@ -84,7 +85,7 @@ export function PageHeader({ title, subtitle, actions, back }: { title: ReactNod
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-xl font-semibold tracking-tight text-ink">{title}</h1>
+          <h1 className="truncate text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
           {subtitle && <div className="mt-1 text-sm text-ink-2">{subtitle}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -212,7 +213,7 @@ export function EmptyState({ icon, title, children, action }: { icon?: ReactNode
 export function ErrorNote({ error }: { error: unknown }) {
   const msg = error instanceof Error ? error.message : String(error);
   return (
-    <div role="alert" className="flex items-start gap-2 rounded-md border border-bad/30 bg-bad-soft px-3 py-2 text-sm text-ink">
+    <div role="alert" className="flex items-start gap-2 rounded-lg border border-bad/30 bg-bad-soft px-3 py-2 text-sm text-ink">
       <XCircle className="mt-0.5 size-4 shrink-0 text-bad" aria-hidden />
       <span>{msg}</span>
     </div>
@@ -234,7 +235,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
           )}
         >
           {it.label}
-          {it.count !== undefined && <span className="tnum rounded-full bg-surface-2 px-1.5 text-xs text-ink-2">{it.count}</span>}
+          {it.count !== undefined && <span className="tnum rounded-full bg-surface-3 px-1.5 text-xs text-ink-2">{it.count}</span>}
         </button>
       ))}
     </div>
@@ -269,7 +270,7 @@ export function Select({ value, onChange, options, label, className }: { value: 
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 rounded-md border border-line-strong/70 bg-surface px-2.5 pr-8 text-sm text-ink shadow-sm"
+        className="h-9 rounded-lg border border-line-strong/80 bg-surface px-2.5 pr-8 text-sm text-ink shadow-sm"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -287,7 +288,7 @@ export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement> & {
     <input
       aria-label={label}
       className={cx(
-        "h-9 rounded-md border border-line-strong/70 bg-surface px-3 text-sm text-ink shadow-sm placeholder:text-ink-3",
+        "h-9 rounded-lg border border-line-strong/80 bg-surface px-3 text-sm text-ink shadow-sm placeholder:text-ink-3",
         className,
       )}
       {...rest}
@@ -305,6 +306,69 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
       <div className="text-xs text-ink-2">{label}</div>
       <div className="mt-0.5 text-sm font-medium text-ink">{value}</div>
       {hint && <div className="text-xs text-ink-3">{hint}</div>}
+    </div>
+  );
+}
+
+/** A row of toggle buttons: one choice from a few (a report slicer). */
+export function Segmented<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+  disabled,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string; swatch?: string; title?: string }[];
+  disabled?: boolean;
+}) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-line bg-surface-2 p-0.5">
+      {options.map((o) => {
+        const on = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={on}
+            title={o.title}
+            disabled={disabled}
+            onClick={() => onChange(o.value)}
+            className={cx(
+              "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+              on ? "bg-surface text-ink shadow-sm ring-1 ring-line-strong/60" : "text-ink-2 hover:bg-surface/70 hover:text-ink",
+            )}
+          >
+            {o.swatch && <span className="size-2 shrink-0 rounded-full" style={{ background: o.swatch }} aria-hidden />}
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The filters a list was opened with (for example from the dashboard), each removable. */
+export function FilterChips({ items, onClearAll }: { items: { key: string; label: string; onClear: () => void }[]; onClearAll?: () => void }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      <span className="text-ink-2">Filtered by</span>
+      {items.map((it) => (
+        <span key={it.key} className="inline-flex items-center gap-0.5 rounded-full bg-accent-soft py-0.5 pl-2.5 pr-1 font-medium text-ink">
+          {it.label}
+          <button type="button" onClick={it.onClear} aria-label={`Remove filter: ${it.label}`} className="rounded-full p-0.5 text-ink-2 hover:bg-surface hover:text-ink">
+            <X className="size-3" aria-hidden />
+          </button>
+        </span>
+      ))}
+      {onClearAll && items.length > 1 && (
+        <button type="button" onClick={onClearAll} className="ml-1 text-accent-ink hover:underline">
+          Clear all
+        </button>
+      )}
     </div>
   );
 }

@@ -25,7 +25,7 @@ Base path `/api/v1`. Interactive OpenAPI documentation (Swagger UI) is served at
 | `GET /auth/me` | any | the signed-in user |
 | **Documents** | | |
 | `POST /documents` | reviewer | multipart, field `files` (repeatable, up to `MAX_FILES_PER_UPLOAD`). Returns **202** with `documents` (queued) and `rejected` (per-file error codes). Processing happens in the background. |
-| `GET /documents` | viewer | list; `status` (`queued`, `processing`, `completed`, `needs_review`, `failed`, `active`), `file_type`, `q` (file name), `sort` |
+| `GET /documents` | viewer | list; `status` (`queued`, `processing`, `completed`, `needs_review`, `failed`, `active`), `file_type`, `kind` (`pdf`, `image`, `spreadsheet`), `days` (uploaded in the last N days), `q` (file name), `sort` |
 | `GET /documents/status?ids=a,b,c` | viewer | lightweight progress for many documents (what the UI polls) |
 | `GET /documents/{id}` | viewer | metadata, counts, timing, error code + message, document-level issues |
 | `GET /documents/{id}/status` | viewer | status, stage, progress, pages processed |
@@ -40,7 +40,7 @@ Base path `/api/v1`. Interactive OpenAPI documentation (Swagger UI) is served at
 | `POST /documents/{id}/reprocess` | reviewer | re-run the pipeline (202); `409 ALREADY_QUEUED` if it is already queued or running |
 | `DELETE /documents/{id}` | admin | delete the document, its file and all derived data (204) |
 | **Records** | | |
-| `GET /invoices` | viewer | filter: `status` (`valid`, `needs_review`, `approved`, `rejected`, `open`), `record_type`, `currency`, `supplier`, `q`, `date_from`, `date_to`, `min_total`, `max_total`, `issue` (code), `severity`, `document_id`; `sort` |
+| `GET /invoices` | viewer | filter: `status` (`valid`, `needs_review`, `approved`, `rejected`, `open`), `record_type`, `currency`, `supplier`, `q`, `date_from`, `date_to`, `min_total`, `max_total`, `issue` (code), `severity`, `document_id`, `kind` and `days` (of the record's document, as on the dashboard); `sort` |
 | `GET /invoices/export.csv` | viewer | same filters, CSV (UTF-8 BOM for Excel; cells starting with `= + - @` are neutralised) |
 | `GET /invoices/{id}` | viewer | one record with fields, line items, issues, cross-checks |
 | `GET /invoices/{id}/corrections` | viewer | audit trail: who changed what, old → new, comments, decisions |
@@ -57,7 +57,7 @@ Base path `/api/v1`. Interactive OpenAPI documentation (Swagger UI) is served at
 | `POST /jobs/reprocess-failed` | reviewer | re-queue every failed document, or `{"document_ids": [...]}` (202) |
 | **Admin & system** | | |
 | `GET /users` · `POST /users` · `PATCH /users/{id}` | admin | manage users (role, name, password, deactivate) |
-| `GET /stats` | viewer | dashboard numbers: documents by status and type, records, issues by code, processing times, throughput by day |
+| `GET /stats?days=&kind=` | viewer | the dashboard report, scoped to documents uploaded in the last `days` days and of one `kind` (`pdf`, `image`, `spreadsheet`): documents by status, type and kind; records by status, type and confidence band; issues by code; processing times; uploads over time by kind (`series`, by day, week or month); the previous period for comparison; top suppliers; invoice value by currency; the live job queue (never scoped) |
 | `GET /meta` | viewer | limits, extraction mode, model, issue catalogue (codes, severities, descriptions) |
 | `GET /` | – | API index: name, version, links to the docs and health check |
 | `GET /api/v1/health` · `/api/v1/ready` | – | liveness; readiness (database, OCR engine, embedder) |

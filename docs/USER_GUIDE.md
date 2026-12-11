@@ -68,7 +68,7 @@ A problem that is probably temporary (for example a timeout) is retried automati
 
 | Menu item | What you do there |
 |---|---|
-| **Dashboard** | See the overall numbers: how much was processed, how much needs review, how fast it was. |
+| **Dashboard** | A report of the overall numbers: how much was processed, how much needs review, how fast it was. Filter it by upload date and file type. |
 | **Upload** | Add new files. |
 | **Documents** | See every uploaded file and its status. Open one to review it. |
 | **Review queue** | Your to-do list: records that need a person. The number next to it is how many are waiting. |
@@ -291,22 +291,51 @@ it to CSV.
 
 **Where:** **Dashboard** in the menu (the first page after signing in).
 
-| Tile | What it means |
+The dashboard is a report on everything Verity has processed, laid out like a business-intelligence report page:
+figure cards on top, charts below, each chart in its own tile.
+
+![The dashboard report](images/dashboard.png)
+
+**Filters.** The bar at the top scopes every number and chart on the page at once:
+- **Uploaded**: the last 7, 30 or 90 days, the last 12 months, or all time;
+- **File type**: PDFs, images or spreadsheets (Excel and CSV), or all.
+
+The filters are kept in the address, so a filtered view can be bookmarked or shared. **Reset** clears them. You can
+also click a file type in the chart legend to filter by it. **Live queue** at the top right always shows the job
+queue as it is right now, whatever the filters.
+
+| Card | What it means |
 |---|---|
-| **Documents processed** | Files processed, with pages, pages read with OCR, and a count per file type. |
-| **Records extracted** | Invoices found, including ledger rows. |
+| **Documents** | Files uploaded, with pages and pages read with OCR. The line shows uploads over the period. |
+| **Records extracted** | Invoices and ledger rows found in those files. |
 | **Straight-through** | The share of records that passed every check with no person involved. |
 | **Awaiting review** | Records in the review queue, plus how many were approved and rejected. |
 | **Success rate** | The share of files that could be read; failed files are counted below it. |
-| **Median time per document**, **Average time per page** | Processing speed. |
+| **Time per document** | Median processing time, with the slowest 5% (p95). |
 
-Below the tiles:
-- **Documents processed per day**, for the last 14 days;
-- **Most frequent validation issues**;
-- **Recent documents**;
-- **Pipeline**: how many jobs are queued, running, succeeded or failed, and the latest failures.
+With a date filter, **Documents** and **Records extracted** also compare with the period before
+(for example "+12 vs previous 30 days").
 
-Each chart has a **Table** button that shows its numbers as a table.
+| Chart | What it shows |
+|---|---|
+| **Documents uploaded, by file type** | Uploads per day (per week or month for longer periods), split into PDFs, images and spreadsheets. |
+| **Outcomes** | How documents ended (completed, needs review, failed, in progress) and how records ended (valid, approved, needs review, rejected). |
+| **Most frequent validation issues** | Which problems were found, and on how many records. |
+| **Extraction confidence** | How sure the extractor was, in five bands from under 50% to 95% and over. |
+| **Processing time** | Median, slowest 5%, average per document and per page, and how much needed OCR. |
+| **Top suppliers** | The suppliers with the most invoices, with their total when it is in one currency. |
+| **Invoice value by currency** | Totals per currency. Amounts in different currencies are never added together. |
+| **Pipeline health** | Jobs queued, running, succeeded and failed, and the latest failed files. |
+| **Latest documents** | The newest uploads within the filters. |
+
+**Clicking through.** An issue, a supplier, a currency or a state under **Outcomes** opens the matching documents
+or records, with the same filters. So do the **Documents**, **Records extracted**, **Awaiting review** and **Success
+rate** cards. The list shows them as chips above the results (for example
+"Uploaded: last 30 days"); click the **×** on a chip to remove it.
+
+Point at a bar or a block to see its exact numbers. Each chart's **Table** button shows the same numbers as a table.
+Colours stay the same everywhere: PDFs are always indigo, images coral and spreadsheets sky blue, and states always
+come with an icon and a word, so nothing depends on colour alone.
 
 ---
 
@@ -406,7 +435,7 @@ Use the files in [`samples/`](../samples/README.md).
 5. In **Search**, type `invoices over 1000 that need review` and see the filters appear as chips.
 6. Open `116_ap_ledger.xlsx`. Two of its rows disagree with the invoices `016` and `023`, so both sides show
    **Cross doc mismatch**. Or run the comparison yourself on the **Cross-verify** page.
-7. Finish on the **Dashboard** for the overall numbers.
+7. Finish on the **Dashboard** for the overall numbers, and try its filters: **PDFs** or **Last 7 days**.
 
 ---
 

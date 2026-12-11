@@ -6,9 +6,9 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useToast } from "@/components/toast";
-import { Button, Card, DocStatusBadge, EmptyState, ErrorNote, Loading, PageHeader, Pagination, ProgressBar, Select, Tabs, TextInput } from "@/components/ui";
+import { Button, Card, DocStatusBadge, EmptyState, ErrorNote, FilterChips, Loading, PageHeader, Pagination, ProgressBar, Select, Tabs, TextInput } from "@/components/ui";
 import { api, qs } from "@/lib/api";
-import { ago, bytes, duration, fileKind } from "@/lib/format";
+import { ago, bytes, duration, fileKind, kindLabel, rangeLabel } from "@/lib/format";
 import { canEdit, useMe } from "@/lib/hooks";
 import type { DocumentItem, PageOf } from "@/lib/types";
 
@@ -29,6 +29,9 @@ function DocumentsInner() {
   const { data: me } = useMe();
   const status = params.get("status") ?? "";
   const type = params.get("type") ?? "";
+  const kind = params.get("kind") ?? "";
+  const rawDays = params.get("days") ?? "";
+  const days = /^[1-9]\d{0,3}$/.test(rawDays) && Number(rawDays) <= 3650 ? Number(rawDays) : null;
   const page = Number(params.get("page") ?? 1);
   const [q, setQ] = useState(params.get("q") ?? "");
 
@@ -51,8 +54,8 @@ function DocumentsInner() {
   }, [q]);
 
   const query = useQuery({
-    queryKey: ["documents", status, type, params.get("q") ?? "", page],
-    queryFn: () => api<PageOf<DocumentItem>>(`/documents${qs({ status, file_type: type, q: params.get("q"), page, page_size: 25 })}`),
+    queryKey: ["documents", status, type, kind, days, params.get("q") ?? "", page],
+    queryFn: () => api<PageOf<DocumentItem>>(`/documents${qs({ status, file_type: type, kind, days, q: params.get("q"), page, page_size: 25 })}`),
     refetchInterval: (qq) => (qq.state.data?.items.some((d) => d.status === "queued" || d.status === "processing") ? 2000 : 15_000),
     placeholderData: (prev) => prev,
   });
@@ -106,6 +109,13 @@ function DocumentsInner() {
               { value: "xls", label: "Excel 97 (xls)" },
               { value: "csv", label: "CSV" },
             ]}
+          />
+          <FilterChips
+            items={[
+              ...(days ? [{ key: "days", label: `Uploaded: ${rangeLabel(days).toLowerCase()}`, onClear: () => set({ days: null }) }] : []),
+              ...(kind ? [{ key: "kind", label: kindLabel(kind) || kind, onClear: () => set({ kind: null }) }] : []),
+            ]}
+            onClearAll={() => set({ days: null, kind: null })}
           />
         </div>
         {query.isLoading ? (

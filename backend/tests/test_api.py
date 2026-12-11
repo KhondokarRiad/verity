@@ -236,6 +236,50 @@ def test_stats_meta_and_health(client, viewer_h):
     assert "verity_http_requests_total" in client.get("/metrics").text
 
 
+def test_stats_filters_series_and_breakdowns(client, viewer_h):
+    full = client.get(f"{API}/stats", headers=viewer_h).json()
+    assert full["scope"] == {"days": None, "kind": None, "since": None} and full["previous"] is None
+    docs, recs = full["documents"], full["records"]
+    assert sum(docs["by_kind"].values()) == docs["total"]
+    # all time: the series starts at the first upload, so every document and record is in it
+    points = full["series"]["points"]
+    assert full["series"]["bucket"] == "day" and len(points) >= 14
+    assert sum(p["documents"] for p in points) == docs["total"]
+    assert sum(p["records"] for p in points) == recs["total"]
+    assert all(sum(p["by_kind"].values()) == p["documents"] for p in points)
+    assert sum(b["count"] for b in recs["by_confidence"]) == recs["total"]
+    assert recs["by_confidence"][0]["label"] == "Under 50%"
+    assert full["suppliers"] and all(s["count"] >= 1 and s["name"] for s in full["suppliers"])
+    assert [s["count"] for s in full["suppliers"]] == sorted((s["count"] for s in full["suppliers"]), reverse=True)
+
+    # one kind of file: every figure is scoped to it
+    sheets = client.get(f"{API}/stats", params={"kind": "spreadsheet"}, headers=viewer_h).json()
+    assert sheets["documents"]["total"] == docs["by_kind"]["spreadsheet"] > 0
+    assert set(sheets["documents"]["by_type"]) <= {"xlsx", "xls", "csv"}
+    assert sheets["records"]["total"] <= recs["total"]
+    assert sum(i["count"] for i in sheets["issues"]) <= sum(i["count"] for i in full["issues"])
+    listed = client.get(f"{API}/documents", params={"kind": "spreadsheet", "days": 7, "page_size": 200},
+                        headers=viewer_h).json()
+    assert listed["total"] == sheets["documents"]["total"]
+    assert {d["file_type"] for d in listed["items"]} <= {"xlsx", "xls", "csv"}
+    recs_listed = client.get(f"{API}/invoices", params={"kind": "spreadsheet", "days": 7}, headers=viewer_h).json()
+    assert recs_listed["total"] == sheets["records"]["total"]
+    top = full["suppliers"][0]
+    by_supplier = client.get(f"{API}/invoices", params={"supplier": top["name"], "record_type": "invoice"},
+                             headers=viewer_h).json()
+    assert by_supplier["total"] >= top["count"]
+
+    # a date range: one bucket per day, today last, and the previous period for comparison
+    week = client.get(f"{API}/stats", params={"days": 7}, headers=viewer_h).json()
+    assert week["scope"]["days"] == 7 and week["series"]["bucket"] == "day" and len(week["series"]["points"]) == 7
+    assert week["documents"]["total"] == docs["total"]  # the test corpus was uploaded today
+    assert week["previous"] == {"days": 7, "documents": 0, "records": 0}
+    assert client.get(f"{API}/stats", params={"days": 400}, headers=viewer_h).json()["series"]["bucket"] == "week"
+    assert client.get(f"{API}/stats", params={"days": 2000}, headers=viewer_h).json()["series"]["bucket"] == "month"
+    for bad in ({"kind": "docx"}, {"days": 0}, {"days": 4000}):
+        assert client.get(f"{API}/stats", params=bad, headers=viewer_h).status_code == 422
+
+
 def test_reprocess_and_delete(client, reviewer_h, admin_h):
     doc = client.get(f"{API}/documents", params={"q": "invoice.xlsx"}, headers=reviewer_h).json()["items"][0]
     r = client.post(f"{API}/documents/{doc['id']}/reprocess", headers=reviewer_h)

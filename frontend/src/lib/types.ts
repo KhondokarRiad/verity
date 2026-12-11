@@ -309,11 +309,27 @@ export interface Reconciliation {
   created_at: string;
 }
 
+export type FileKindKey = "pdf" | "image" | "spreadsheet";
+
+export interface StatsPoint {
+  start: string;
+  documents: number;
+  pages: number;
+  records: number;
+  by_kind: Record<FileKindKey, number>;
+}
+
 export interface Stats {
+  /* Present from API 1.1 on; an older API answers without them (and ignores the filters). */
+  scope?: { days: number | null; kind: FileKindKey | null; since: string | null };
+  series?: { bucket: "day" | "week" | "month"; points: StatsPoint[] };
+  previous?: { days: number; documents: number; records: number } | null;
+  suppliers?: { name: string; count: number; currency: string | null; total: string | null }[];
   documents: {
     total: number;
     by_status: Partial<Record<DocumentStatus, number>>;
     by_type: Record<string, number>;
+    by_kind?: Record<FileKindKey, number>;
     pages: number;
     ocr_pages: number;
     success_rate: number | null;
@@ -324,6 +340,7 @@ export interface Stats {
     by_status: Partial<Record<RecordStatus, number>>;
     by_type: Record<string, number>;
     straight_through_rate: number | null;
+    by_confidence?: { label: string; min: number; max: number; count: number }[];
   };
   issues: { code: string; severity: Severity; count: number; description: string }[];
   processing: {

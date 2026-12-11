@@ -50,6 +50,12 @@ than published here. See [Hosted demo](#hosted-demo-render--vercel) for how it i
 - **Search that understands finance questions.** “acme invoices over 5k last quarter that need review” becomes
   filters: an amount, a date range and a status. The remaining words go through keyword search (BM25) and semantic
   search (a local embedding model), and the two rankings are fused.
+- **A dashboard that reads like a report.** One filter row (upload date and file type) scopes every figure and chart
+  at once. Cards show the headline figures with trend lines and, under a date filter, the change against the previous
+  period. Charts cover uploads by file type, outcomes, issues, extraction confidence, processing time, suppliers and
+  currencies. Issues, suppliers, currencies and states open the matching documents or records. The chart colours come
+  from Verity's own palette and were checked for colour-blind separation and contrast; every chart also has a table
+  view.
 - **Measured, not claimed.** A labelled dataset of 125 documents runs through the real API. It mixes:
   - digital, scanned, photographed and faxed PDFs, and spreadsheets
   - multi-invoice files and duplicates
@@ -83,7 +89,7 @@ These numbers come from the layout parser alone, with no API key. The machine wa
 | **3. Validation** | Missing required fields, arithmetic (total, subtotal, line items), currency, dates, duplicate files and invoices, and cross-document mismatches. Each issue has a code, a severity (error, warning or info) and a suggested fix where one exists. Records with errors or warnings go to the review queue. | [`backend/app/validation`](backend/app/validation) · [`services/records.py`](backend/app/services/records.py) |
 | **4. REST API** | Upload many files (`202`, processed in the background), status and progress, structured results, search, corrections (each record has a version number so two reviewers can't overwrite each other), approve, reject and reopen, reprocess, re-queue failed jobs, and reconciliation. OpenAPI docs are served at `/docs`. | [`backend/app/api`](backend/app/api) · [API.md](docs/API.md) |
 | **5. Database and search** | Documents, pages and their text, records, line items, issues, processing events, jobs, corrections and reconciliations. Hybrid search uses SQLite FTS5 or PostgreSQL `tsvector` for keywords, vectors (pgvector HNSW in production) for meaning, and filters parsed from the query. | [`backend/app/db`](backend/app/db) · [`backend/app/search`](backend/app/search) · [DATABASE.md](docs/DATABASE.md) |
-| **6. Frontend** | Next.js 16 and React 19. Pages: upload with live progress, documents, the review screen (page or sheet view, evidence boxes, inline corrections, history), review queue, records, search, cross-verification, jobs, dashboard and user admin. | [`frontend/src`](frontend/src) |
+| **6. Frontend** | Next.js 16 and React 19. Pages: upload with live progress, documents, the review screen (page or sheet view, evidence boxes, inline corrections, history), review queue, records, search, cross-verification, jobs, a filterable report dashboard and user admin. | [`frontend/src`](frontend/src) |
 | **7. Tests and evaluation** | 110 automated tests (pipeline, extraction, validation, API, security, jobs, search), a labelled evaluation dataset, and a 1,000-page benchmark. | [`backend/tests`](backend/tests) · [`eval`](eval) · [TESTING.md](docs/TESTING.md) · [EVALUATION.md](docs/EVALUATION.md) |
 
 ## Quick start
@@ -178,7 +184,7 @@ The full prompts are in [AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
 
 ```powershell
 cd backend
-.venv\Scripts\python -m pytest            # 110 tests, under a minute
+.venv\Scripts\python -m pytest            # 111 tests, under a minute
 .venv\Scripts\python -m ruff check .
 cd ..\frontend
 npx tsc --noEmit; npm run build

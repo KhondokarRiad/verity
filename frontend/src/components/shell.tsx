@@ -41,6 +41,11 @@ const NAV = [
 
 const RANK = { viewer: 0, reviewer: 1, admin: 2 } as const;
 
+function initials(name: string): string {
+  const parts = name.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
+}
+
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -50,7 +55,7 @@ function ThemeButton() {
   const Icon = pref === "dark" ? Moon : pref === "light" ? Sun : Monitor;
   const label = `Theme: ${pref} (click to change)`;
   return (
-    <button onClick={cycle} title={label} aria-label={label} className="rounded-md p-2 text-ink-2 hover:bg-surface-2 hover:text-ink">
+    <button onClick={cycle} title={label} aria-label={label} className="rounded-lg p-2 text-ink-2 hover:bg-surface-2 hover:text-ink">
       <Icon className="size-4" />
     </button>
   );
@@ -72,14 +77,14 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cx(
-              "group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors",
-              active ? "bg-surface-3/70 font-medium text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+              "group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
+              active ? "bg-accent-soft font-medium text-accent-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
             )}
           >
             <Icon className={cx("size-4", active ? "text-accent-ink" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
             <span className="flex-1">{n.label}</span>
             {"badge" in n && n.badge && !!reviewCount && (
-              <span className="tnum rounded-full bg-warn-soft px-1.5 text-xs font-medium text-ink" title={`${reviewCount} records need review`}>
+              <span className="tnum rounded-full bg-coral-soft px-1.5 text-xs font-medium text-coral-ink" title={`${reviewCount} records need review`}>
                 {reviewCount}
               </span>
             )}
@@ -112,19 +117,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <Link href="/" className="mb-6 flex items-center gap-2 px-2.5 pt-1">
-        <Logo />
-        <span className="text-[15px] font-semibold tracking-tight text-ink">Verity</span>
+      <Link href="/" className="mb-6 flex items-center gap-2.5 px-2.5 pt-1">
+        <Logo className="size-8" />
+        <span className="leading-tight">
+          <span className="block text-[15px] font-semibold tracking-tight text-ink">Verity</span>
+          <span className="block text-[11px] text-ink-2">Document intelligence</span>
+        </span>
       </Link>
       <NavList onNavigate={() => setDrawer(false)} />
-      <div className="mt-auto space-y-2 px-2.5 pb-1 pt-6 text-xs text-ink-3">
-        {meta && (
+      {meta && (
+        <div className="mt-auto rounded-xl border border-line bg-sky-soft/70 px-3 py-2.5 text-xs text-ink-2">
           <div title={meta.llm.enabled ? `Model: ${meta.llm.model}` : "Layout-aware parser (no AI credentials configured)"}>
-            Extraction: <span className="text-ink-2">{meta.extraction_mode === "heuristic" ? "layout parser" : `${meta.extraction_mode} AI`}</span>
+            Extraction: <span className="font-medium text-ink">{meta.extraction_mode === "heuristic" ? "layout parser" : `${meta.extraction_mode} AI`}</span>
           </div>
-        )}
-        {meta && <div>v{meta.version}</div>}
-      </div>
+          <div className="mt-0.5">Version {meta.version}</div>
+        </div>
+      )}
     </div>
   );
 
@@ -133,11 +141,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-screen w-56 shrink-0 border-r border-line bg-surface/60 px-2.5 py-4 md:block">{sidebar}</aside>
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-line bg-surface/75 px-3 py-4 backdrop-blur md:block">{sidebar}</aside>
       {drawer && (
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal>
-          <div className="absolute inset-0 bg-black/30" onClick={() => setDrawer(false)} />
-          <aside className="absolute inset-y-0 left-0 w-64 border-r border-line bg-surface px-2.5 py-4">
+          <div className="absolute inset-0 bg-ink/35" onClick={() => setDrawer(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col border-r border-line bg-surface px-3 py-4">
             <button className="absolute right-2 top-3 p-2 text-ink-2" onClick={() => setDrawer(false)} aria-label="Close menu">
               <X className="size-4" />
             </button>
@@ -146,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-page/85 px-4 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-page/75 px-4 backdrop-blur-md md:px-6">
           <button className="p-1.5 text-ink-2 md:hidden" onClick={() => setDrawer(true)} aria-label="Open menu">
             <Menu className="size-5" />
           </button>
@@ -164,16 +172,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search: supplier, invoice no., “over 5000 EUR last month”…"
               aria-label="Search documents and records"
-              className="h-9 w-full rounded-md border border-line bg-surface pl-8 pr-3 text-sm text-ink placeholder:text-ink-3"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-sm text-ink shadow-sm placeholder:text-ink-3"
             />
           </form>
           <div className="ml-auto flex items-center gap-1">
             <ThemeButton />
-            <div className="ml-1 hidden text-right sm:block">
-              <div className="text-xs font-medium leading-tight text-ink">{me.full_name || me.email}</div>
-              <div className="text-[11px] capitalize leading-tight text-ink-3">{me.role}</div>
+            <div className="ml-1 hidden items-center gap-2 sm:flex">
+              <div className="text-right">
+                <div className="text-xs font-medium leading-tight text-ink">{me.full_name || me.email}</div>
+                <div className="text-[11px] capitalize leading-tight text-ink-2">{me.role}</div>
+              </div>
+              <span className="inline-flex size-8 items-center justify-center rounded-full bg-coral-soft text-xs font-semibold text-coral-ink" aria-hidden>
+                {initials(me.full_name || me.email)}
+              </span>
             </div>
-            <button onClick={signOut} className="ml-1 rounded-md p-2 text-ink-2 hover:bg-surface-2 hover:text-ink" title="Sign out" aria-label="Sign out">
+            <button onClick={signOut} className="ml-1 rounded-lg p-2 text-ink-2 hover:bg-surface-2 hover:text-ink" title="Sign out" aria-label="Sign out">
               <LogOut className="size-4" />
             </button>
           </div>

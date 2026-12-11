@@ -55,9 +55,9 @@ async function caption(text, ms = 2600) {
       el.id = "__wt_caption";
       Object.assign(el.style, {
         position: "fixed", left: "50%", bottom: "26px", transform: "translateX(-50%)", zIndex: "2147483647",
-        background: "rgba(15, 23, 42, 0.92)", color: "#fff", font: "500 17px/1.45 'Segoe UI', system-ui, sans-serif",
+        background: "rgba(42, 38, 56, 0.93)", color: "#fff", font: "500 17px/1.45 'Segoe UI', system-ui, sans-serif",
         padding: "10px 20px", borderRadius: "10px", maxWidth: "78vw", textAlign: "center", pointerEvents: "none",
-        boxShadow: "0 8px 28px rgba(0,0,0,.28)", transition: "opacity .25s",
+        boxShadow: "0 8px 28px rgba(42,38,56,.3)", transition: "opacity .25s",
       });
       document.body.appendChild(el);
     }
@@ -79,7 +79,7 @@ async function point(loc) {
       c.id = "__wt_cursor";
       Object.assign(c.style, {
         position: "fixed", width: "22px", height: "22px", marginLeft: "-11px", marginTop: "-11px", borderRadius: "50%",
-        background: "rgba(37, 99, 235, 0.28)", border: "2px solid rgba(37, 99, 235, 0.95)", zIndex: "2147483646",
+        background: "rgba(222, 108, 77, 0.28)", border: "2px solid rgba(222, 108, 77, 0.95)", zIndex: "2147483646",
         pointerEvents: "none",
       });
       document.body.appendChild(c);
@@ -243,8 +243,17 @@ await step("jobs and dashboard", async () => {
   await page.goto(`${BASE}/jobs`);
   await caption("Jobs: attempts, retries with backoff, crash recovery and errors are all visible.", 3200);
   await page.goto(`${BASE}/`);
-  await caption("The dashboard: volumes, outcomes, processing times and the issues found.", 3800);
+  await page.waitForLoadState("networkidle");
+  await caption("The dashboard is a live report: volumes, outcomes, quality, suppliers and processing times.", 3800);
   await shot("dashboard");
+  await click(page.getByRole("group", { name: "File type" }).getByRole("button", { name: "PDFs", exact: true }));
+  await page.waitForLoadState("networkidle");
+  await caption("Filters scope every visual at once, by upload date and file type.", 3200);
+  await page.mouse.wheel(0, 760);
+  await caption("Each bar and state opens the matching documents or records, with the same filters.", 3600);
+  await page.mouse.wheel(0, -760);
+  await click(page.getByRole("button", { name: "Reset" }));
+  await page.waitForLoadState("networkidle");
   await caption("Verity: every number traceable to where it came from, and checked before it reaches the books.", 3800);
 });
 

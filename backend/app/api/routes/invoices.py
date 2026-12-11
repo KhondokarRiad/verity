@@ -17,6 +17,7 @@ from sqlalchemy import and_, exists, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import CurrentUser, reviewer, viewer
+from app.api.routes.stats import KINDS, window_start
 from app.core.config import get_settings
 from app.core.errors import ConflictError, NotFoundError, ValidationFailed
 from app.db.models import (
@@ -48,7 +49,7 @@ SortKey = Literal["newest", "oldest", "date_desc", "date_asc", "total_desc", "to
 
 
 def _filters(stmt, *, status, record_type, currency, supplier, q, date_from, date_to, min_total, max_total, issue,
-             document_id, severity):
+             document_id, severity, kind=None, days=None):
     if status == "open":
         stmt = stmt.where(Invoice.status.in_(("needs_review",)))
     elif status:
@@ -81,6 +82,13 @@ def _filters(stmt, *, status, record_type, currency, supplier, q, date_from, dat
                                               ValidationIssue.severity == severity)))
     if document_id:
         stmt = stmt.where(Invoice.document_id == document_id)
+    if kind or days:
+        docs = select(Document.id)
+        if kind:
+            docs = docs.where(Document.file_type.in_(KINDS[kind]))
+        if days:
+            docs = docs.where(Document.created_at >= window_start(days))
+        stmt = stmt.where(Invoice.document_id.in_(docs))
     return stmt
 
 
@@ -103,10 +111,14 @@ def _common(
     issue: str | None = Query(None, max_length=50, description="Validation issue code, e.g. TOTAL_MISMATCH"),
     severity: Literal["error", "warning", "info"] | None = None,
     document_id: uuid.UUID | None = None,
+    kind: Literal["pdf", "image", "spreadsheet"] | None = Query(
+        None, description="Only records from one kind of file: pdf, image or spreadsheet (xlsx, xls and csv)"),
+    days: int | None = Query(None, ge=1, le=3650,
+                             description="Only records from documents uploaded in the last N calendar days"),
 ) -> dict[str, Any]:
     return dict(status=status, record_type=record_type, currency=currency, supplier=supplier, q=q, date_from=date_from,
                 date_to=date_to, min_total=min_total, max_total=max_total, issue=issue, document_id=document_id,
-                severity=severity)
+                severity=severity, kind=kind, days=days)
 
 
 @router.get("", response_model=PageOf[InvoiceSummaryOut], summary="List / filter extracted records")
