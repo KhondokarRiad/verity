@@ -11,7 +11,7 @@ records.
 
 ![Reviewing an invoice: values with their evidence boxes, the issue found, and a one-click fix](docs/images/review.png)
 
-**[Live demo](https://verity-ten-lilac.vercel.app)** ·
+**[Live demo](https://verity-ten-lilac.vercel.app)** · **[User guide](docs/USER_GUIDE.md)** ·
 **[Walkthrough video (2½ min)](https://verity-ten-lilac.vercel.app/walkthrough.webm)** ([chapters](docs/WALKTHROUGH.md)) ·
 **[Evaluation report](docs/EVALUATION.md)** ·
 [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [REST API](docs/API.md) ·
