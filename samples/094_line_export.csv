@@ -1,0 +1,19 @@
+invoice_number,supplier,customer,invoice_date,currency,description,quantity,unit_price,line_amount,subtotal,tax,total
+A97077,Stokes Johns and Williams Corporation,Jensen Group,2024-08-21,CAD,Cloud hosting - monthly plan,2.00,1162.61,2325.22,3000.78,150.04,3150.82
+A97077,Stokes Johns and Williams Corporation,Jensen Group,2024-08-21,CAD,IT support (hourly),2.00,90.23,180.46,3000.78,150.04,3150.82
+A97077,Stokes Johns and Williams Corporation,Jensen Group,2024-08-21,CAD,Consulting services,5.00,99.02,495.10,3000.78,150.04,3150.82
+2024/3874,Hudson Johnson and Hernandez Pvt Ltd,Moody-Vargas GmbH,2024-03-27,AUD,Network switch 24-port,4.00,326.84,1307.36,5018.00,501.80,5519.80
+2024/3874,Hudson Johnson and Hernandez Pvt Ltd,Moody-Vargas GmbH,2024-03-27,AUD,Coffee beans 1kg,4.00,16.59,66.36,5018.00,501.80,5519.80
+2024/3874,Hudson Johnson and Hernandez Pvt Ltd,Moody-Vargas GmbH,2024-03-27,AUD,Paint (20L bucket),12.00,103.80,1245.60,5018.00,501.80,5519.80
+2024/3874,Hudson Johnson and Hernandez Pvt Ltd,Moody-Vargas GmbH,2024-03-27,AUD,A4 copy paper (box of 5 reams),2.00,28.82,57.64,5018.00,501.80,5519.80
+2024/3874,Hudson Johnson and Hernandez Pvt Ltd,Moody-Vargas GmbH,2024-03-27,AUD,Marketing campaign - social media,2.00,1170.52,2341.04,5018.00,501.80,5519.80
+INV-16036,Williams PLC,Morton Wells and Lynch Corporation,2025-07-08,USD,LED light panels,5.00,55.00,275.00,12847.13,1027.77,13874.90
+INV-16036,Williams PLC,Morton Wells and Lynch Corporation,2025-07-08,USD,UX design workshop,2.00,3129.16,6258.32,12847.13,1027.77,13874.90
+INV-16036,Williams PLC,Morton Wells and Lynch Corporation,2025-07-08,USD,Security audit,1.00,6313.81,6313.81,12847.13,1027.77,13874.90
+INV18848,Obrien-Grant Group,Stephenson Ltd,2026-03-26,BDT,Smartphone mid-range,1.00,43694.10,43694.10,43694.10,3277.06,46971.16
+SI-45357,Ford LLC,Roberts and Sons Solutions,2026-10-09,AUD,Training session,10.00,1623.60,16236.00,72538.28,7253.83,79792.11
+SI-45357,Ford LLC,Roberts and Sons Solutions,2026-10-09,AUD,UX design workshop,5.00,3149.84,15749.20,72538.28,7253.83,79792.11
+SI-45357,Ford LLC,Roberts and Sons Solutions,2026-10-09,AUD,Security audit,10.00,3355.46,33554.60,72538.28,7253.83,79792.11
+SI-45357,Ford LLC,Roberts and Sons Solutions,2026-10-09,AUD,Project management (hourly),10.00,162.88,1628.80,72538.28,7253.83,79792.11
+SI-45357,Ford LLC,Roberts and Sons Solutions,2026-10-09,AUD,A4 copy paper (box of 5 reams),20.00,37.34,746.80,72538.28,7253.83,79792.11
+SI-45357,Ford LLC,Roberts and Sons Solutions,2026-10-09,AUD,Smartphone mid-range,12.00,385.24,4622.88,72538.28,7253.83,79792.11
