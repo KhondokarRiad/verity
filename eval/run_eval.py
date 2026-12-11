@@ -18,6 +18,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -276,6 +277,15 @@ def run(args: argparse.Namespace) -> None:
             f.write(json.dumps(e, default=str) + "\n")
     summary(metrics)
     print(f"[eval] results written to {out}")
+    if args.keep_workdir:
+        print(f"[eval] uploaded files and database kept in {work}")
+    else:  # the copies of the dataset and the SQLite database are only needed while the run lasts
+        from app.db.session import reset_engine
+
+        reset_engine()  # close the pooled SQLite connections, or Windows keeps the database file locked
+        shutil.rmtree(work, ignore_errors=True)
+        if work.exists():
+            print(f"[eval] could not remove {work}; delete it by hand")
 
 
 def machine_info() -> dict[str, Any]:
@@ -587,6 +597,7 @@ def main() -> None:
     r.add_argument("--concurrency", type=int, default=2)
     r.add_argument("--batch", type=int, default=20, help="files per upload request")
     r.add_argument("--timeout", type=float, default=3600)
+    r.add_argument("--keep-workdir", action="store_true", help="keep the run's uploaded files and database")
     sub.add_parser("report")
     args = ap.parse_args()
     if args.cmd == "run":
